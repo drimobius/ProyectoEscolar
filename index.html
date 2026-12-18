@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Incomoda a un Político | Proyecto Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #fcfbf7;
+      --grid-line: rgba(140, 165, 195, 0.28);
+      --margin-line: rgba(220, 53, 69, 0.38);
+      --ink-main: #141414;
+      --ink-muted: #4b4b4b;
+      --card-bg: #ffffff;
+      --accent-red: #d91e2a;
+      --accent-yellow: #fff3a1;
+      --accent-blue: #2563eb;
+      --accent-green: #15803d;
+      --shadow-ink: 4px 4px 0px #141414;
+      --shadow-ink-lg: 7px 7px 0px #141414;
+      --border-wobbly: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      --border-wobbly-alt: 18px 240px 14px 230px / 235px 16px 245px 14px;
+      --tape-color: rgba(245, 232, 165, 0.78);
+    }
+
+    body.dark-mode {
+      --bg-paper: #09090d;
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --margin-line: rgba(255, 42, 62, 0.35);
+      --ink-main: #f4f4f6;
+      --ink-muted: #a8a8b3;
+      --card-bg: #13131b;
+      --accent-red: #ff2a3c;
+      --accent-yellow: #2a2612;
+      --accent-blue: #38bdf8;
+      --accent-green: #39ff14;
+      --shadow-ink: 4px 4px 0px #ff2a3c;
+      --shadow-ink-lg: 7px 7px 0px #39ff14;
+      --tape-color: rgba(57, 255, 20, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--ink-main);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 38px;
+      width: 2px;
+      background: var(--margin-line);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px 104px 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1, h2, h3, .marker-font {
+      font-family: 'Permanent Marker', cursive;
+      letter-spacing: 0.5px;
+      margin-top: 0;
+    }
+
+    .sketch-box {
+      background: var(--card-bg);
+      border: 3px solid var(--ink-main);
+      border-radius: var(--border-wobbly);
+      box-shadow: var(--shadow-ink);
+      padding: 20px;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sketch-box-alt {
+      background: var(--card-bg);
+      border: 3px solid var(--ink-main);
+      border-radius: var(--border-wobbly-alt);
+      box-shadow: var(--shadow-ink);
+      padding: 20px;
+      position: relative;
+    }
+
+    .tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 105px;
+      height: 22px;
+      background: var(--tape-color);
+      border-left: 1px dashed rgba(0,0,0,0.18);
+      border-right: 1px dashed rgba(0,0,0,0.18);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .btn {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      background: var(--card-bg);
+      color: var(--ink-main);
+      box-shadow: 3px 3px 0px var(--ink-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink-main);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-main);
+    }
+
+    .btn-red {
+      background: var(--accent-red);
+      color: #ffffff;
+      border-color: #141414;
+      box-shadow: 3px 3px 0px #141414;
+    }
+
+    body.dark-mode .btn-red {
+      border-color: #ffffff;
+      box-shadow: 3px 3px 0px #39ff14;
+    }
+
+    .btn-yellow {
+      background: #ffe962;
+      color: #141414;
+      border-color: #141414;
+      box-shadow: 3px 3px 0px #141414;
+    }
+
+    .btn-sm {
+      font-size: 16px;
+      min-height: 38px;
+      padding: 5px 12px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0 22px;
+      border-bottom: 3px dashed var(--ink-main);
+      margin-bottom: 24px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pe-logo-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 18px 220px 15px 240px / 225px 15px 235px 18px;
+      background: var(--card-bg);
+      box-shadow: var(--shadow-ink);
+      transform: rotate(-1.5deg);
+      flex-shrink: 0;
+    }
+
+    .pe-logo-word {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 0.88;
+      color: #e11d2a;
+      text-shadow: 2px 2px 0px #111111, -1px -1px 0px #111111;
+      letter-spacing: -0.5px;
+    }
+
+    body.dark-mode .pe-logo-word {
+      color: #ff2a3c;
+      text-shadow: 0 0 10px rgba(255, 42, 60, 0.75), 2px 2px 0px #000;
+    }
+
+    .neon-handle {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 13px;
+      margin-top: 4px;
+      color: var(--ink-muted);
+      letter-spacing: 0.6px;
+    }
+
+    body.dark-mode .neon-handle {
+      color: #39ff14;
+      text-shadow: 0 0 6px #39ff14, 2px 0 0 #00bfff;
+    }
+
+    .header-titles h1 {
+      font-size: clamp(24px, 3.6vw, 38px);
+      margin-bottom: 2px;
+      line-height: 1.08;
+    }
+
+    .header-titles p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 17px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .hero-banner {
+      margin-bottom: 24px;
+      padding: 18px 22px;
+      background: var(--accent-yellow);
+      border: 3px solid var(--ink-main);
+      border-radius: var(--border-wobbly-alt);
+      box-shadow: var(--shadow-ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner img.custom-banner-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .tab-btn {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 15px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 14px 18px 4px 4px;
+      background: var(--card-bg);
+      color: var(--ink-main);
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--ink-main);
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-red);
+      color: #ffffff;
+      transform: translateY(-3px);
+    }
+
+    body.dark-mode .tab-btn.active {
+      box-shadow: 3px 3px 0px #39ff14;
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+      animation: pageFlip 0.22s ease;
+    }
+
+    @keyframes pageFlip {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .req-badge {
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 8px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="file"],
+    select,
+    textarea {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 18px;
+      padding: 10px 12px;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 12px 220px 10px 230px / 225px 12px 235px 10px;
+      background: var(--bg-paper);
+      color: var(--ink-main);
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(217, 30, 42, 0.25);
+    }
+
+    .photo-preview-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .photo-thumb {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      transform: rotate(-1.5deg);
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-thumb button {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: var(--accent-red);
+      color: #fff;
+      border: 1.5px solid #111;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .privacy-reminder {
+      background: var(--accent-yellow);
+      border: 2px dashed var(--ink-main);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+
+    .wall-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 26px 0 18px;
+      padding: 12px 16px;
+      background: var(--card-bg);
+      border: 2.5px solid var(--ink-main);
+      border-radius: 14px;
+    }
+
+    .wall-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: 22px;
+    }
+
+    .denuncia-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-stamp {
+      display: inline-block;
+      font-family: 'Permanent Marker', cursive;
+      font-size: 12px;
+      padding: 3px 10px;
+      border: 2.5px solid currentColor;
+      border-radius: 6px;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+      letter-spacing: 0.6px;
+    }
+
+    .stamp-recibida { color: #475569; }
+    .stamp-revision { color: #d97706; }
+    .stamp-incomodar { color: #d91e2a; background: rgba(217, 30, 42, 0.08); }
+    .stamp-respuesta { color: #15803d; background: rgba(21, 128, 61, 0.08); }
+
+    body.dark-mode .stamp-recibida { color: #cbd5e1; }
+    body.dark-mode .stamp-revision { color: #fbbf24; }
+    body.dark-mode .stamp-incomodar { color: #ff4d5a; }
+    body.dark-mode .stamp-respuesta { color: #39ff14; }
+
+    .evidence-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .evidence-gallery img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border: 2px solid var(--ink-main);
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 2px dashed var(--ink-main);
+    }
+
+    .vote-btn.voted {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    .blog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .blog-post-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .signature-tag {
+      display: inline-block;
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-red);
+      transform: rotate(-1deg);
+    }
+
+    .reactions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dvd-shelf {
+      background: #141419;
+      color: #f4f4f6;
+      border: 3px solid var(--ink-main);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow-ink-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dvd-cases-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .dvd-case {
+      position: relative;
+      background: linear-gradient(135deg, #23232c 0%, #101015 100%);
+      border: 3px solid #3c3c4a;
+      border-left: 16px solid #09090c;
+      border-radius: 6px 12px 12px 6px;
+      padding: 14px 14px 16px 14px;
+      box-shadow: 6px 8px 0px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      transition: transform 0.22s ease;
+      overflow: hidden;
+    }
+
+    .dvd-case:hover {
+      transform: translateY(-4px) rotate(-0.8deg);
+    }
+
+    .dvd-disc {
+      position: absolute;
+      top: 14px;
+      right: -22px;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 45deg,
+        #d4d4d8,
+        #38bdf8,
+        #f472b6,
+        #facc15,
+        #4ade80,
+        #d4d4d8
+      );
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+      z-index: 1;
+      transition: transform 0.6s ease, right 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.92;
+    }
+
+    .dvd-disc::after {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #141419;
+      border: 3px solid #e4e4e7;
+    }
+
+    .dvd-case:hover .dvd-disc {
+      right: -10px;
+      transform: rotate(160deg);
+    }
+
+    .dvd-cover-inner {
+      position: relative;
+      z-index: 2;
+      background: rgba(25, 25, 34, 0.92);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 4px;
+      padding: 12px;
+      max-width: 84%;
+    }
+
+    .dvd-top-strip {
+      background: #e11d2a;
+      color: #fff;
+      font-family: 'Permanent Marker', cursive;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .dvd-year-title {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 30px;
+      color: #ffffff;
+      margin: 4px 0;
+      text-shadow: 2px 2px 0 #e11d2a;
+    }
+
+    .dvd-barcode {
+      margin-top: 10px;
+      height: 16px;
+      background: repeating-linear-gradient(
+        to right,
+        #fff 0px, #fff 2px,
+        transparent 2px, transparent 4px,
+        #fff 4px, #fff 5px,
+        transparent 5px, transparent 8px
+      );
+      opacity: 0.75;
+    }
+
+    .dvd-player-box {
+      margin-top: 24px;
+      background: #0b0b10;
+      border: 3px solid #39ff14;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .yt-responsive {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 2px solid #fff;
+      background: #000;
+    }
+
+    .yt-responsive iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+
+    .dvd-chapters {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chapter-item {
+      background: #181822;
+      border: 2px solid #3f3f4e;
+      color: #fff;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chapter-item.active, .chapter-item:hover {
+      border-color: #39ff14;
+      color: #39ff14;
+    }
+
+    .secret-rock-zone {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      right: 12px;
+      z-index: 40;
+      width: 86px;
+      height: 58px;
+    }
+
+    .secret-key-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 14px;
+      background: #ffe962;
+      color: #141414;
+      border: 2px solid #141414;
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #141414;
+      z-index: 1;
+    }
+
+    .rock-cover {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      z-index: 2;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+
+    .rock-cover.moved {
+      transform: translateX(-64px) rotate(-14deg);
+    }
+
+    .floating-sticker {
+      position: fixed;
+      z-index: 25;
+      padding: 6px 12px;
+      font-family: 'Permanent Marker', cursive;
+      font-size: 13px;
+      border: 2.5px solid #141414;
+      background: #ffe962;
+      color: #141414;
+      box-shadow: 3px 3px 0 #141414;
+      border-radius: 10px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    body.visual-edit-active .floating-sticker {
+      pointer-events: auto;
+      cursor: grab;
+      outline: 3px dashed #39ff14;
+    }
+
+    .dropzone-overlay {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      border: 3px dashed var(--accent-red);
+      border-radius: 12px;
+      background: rgba(217, 30, 42, 0.08);
+      text-align: center;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    body.visual-edit-active .dropzone-overlay {
+      display: block;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      color: var(--ink-main);
+      border: 3px solid var(--ink-main);
+      border-radius: 18px;
+      box-shadow: var(--shadow-ink-lg);
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141414;
+      color: #fff;
+      border: 2.5px solid #39ff14;
+      padding: 10px 18px;
+      border-radius: 12px;
+      z-index: 200;
+      font-size: 16px;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 4px 4px 0 #d91e2a;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body::before {
+        left: 12px;
+      }
+
+      .container {
+        padding: 12px 14px 105px 22px;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 16px;
+      }
+
+      .brand-lockup {
+        gap: 12px;
+      }
+
+      .pe-logo-box {
+        padding: 6px 12px;
+      }
+
+      .pe-logo-word {
+        font-size: 28px;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions .btn {
+        flex: 1 1 auto;
+        font-size: 16px;
+      }
+
+      .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+        margin-bottom: 18px;
+        scrollbar-width: none;
+      }
+
+      .nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        font-size: 14px;
+        padding: 9px 14px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .sketch-box, .sketch-box-alt {
+        padding: 16px 14px;
+      }
+
+      .wall-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .wall-filters {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .wall-filters input,
+      .wall-filters select {
+        width: 100% !important;
+      }
+
+      .dvd-shelf {
+        padding: 16px 14px;
+      }
+
+      body:not(.visual-edit-active) .floating-sticker {
+        display: none;
+      }
+
+      .modal-card {
+        padding: 16px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Stickers decorativos arrastrables en Modo Editor -->
+  <div id="sticker-1" class="floating-sticker" style="top: 135px; right: 24px; transform: rotate(4deg);">¡SIN CENSURA!</div>
+  <div id="sticker-2" class="floating-sticker" style="top: 320px; right: 18px; background:#ffccd5; transform: rotate(-5deg);">CUADERNO CIUDADANO</div>
+
+  <div class="container">
+    <!-- ENCABEZADO -->
+    <header>
+      <div class="brand-lockup">
+        <div class="pe-logo-box" title="Proyecto Escolar">
+          <span class="pe-logo-word">proyecto</span>
+          <span class="pe-logo-word">escolar</span>
+          <span class="neon-handle">@proyectoescolar_</span>
+        </div>
+        <div class="header-titles">
+          <h1>INCOMODA A UN POLÍTICO</h1>
+          <p>Buzón ciudadano de denuncias, archivo editorial y videoteca de Proyecto Escolar</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn" type="button">🌙 Modo Oscuro</button>
+        <button id="adminPanelTriggerBtn" class="btn btn-yellow" type="button" style="display:none;">🛠️ Panel Admin</button>
+        <button id="visualEditorToggleBtn" class="btn btn-red" type="button" style="display:none;">🎨 Modo Editor</button>
+      </div>
+    </header>
+
+    <!-- BANNER EDITABLE (Soporta Drag & Drop en Modo Editor) -->
+    <section id="heroBanner" class="hero-banner">
+      <div class="tape"></div>
+      <img id="customBannerImg" class="custom-banner-img" alt="Banner Proyecto Escolar" style="display:none;" />
+      <div id="heroBannerText">
+        <strong>📌 AVISO EN EL CUADERNO:</strong> ¿Viste desvío de recursos, obras fantasma, abuso de autoridad o promesas incumplidas? Súbelo aquí. La comunidad vota las denuncias más graves y <strong>Proyecto Escolar</strong> va a buscarlos con cámara en mano.
+      </div>
+      <div id="bannerDropzone" class="dropzone-overlay">
+        🖼️ ARRASTRA Y SUELTA AQUÍ UNA IMAGEN PARA REEMPLAZAR EL BANNER (o toca para elegir)
+        <input type="file" id="bannerFileInput" accept="image/*" style="display:none;" />
+      </div>
+    </section>
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="denuncias">📢 Incomoda a un Político</button>
+      <button class="tab-btn" data-tab="blog">✍️ Muro Editorial</button>
+      <button class="tab-btn" data-tab="dvds">📀 Videoteca DVD</button>
+      <button class="tab-btn" data-tab="privacidad">🛡️ Cómo te protegemos</button>
+      <button class="tab-btn" data-tab="contacto">✉️ Contacto</button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 1: INCOMODA A UN POLÍTICO                                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-denuncias" class="section-panel active">
+      <div class="sketch-box">
+        <div class="tape"></div>
+        <h2 style="color: var(--accent-red); margin-bottom: 6px;">📝 Nueva denuncia ciudadana</h2>
+        <p style="margin-top:0; color: var(--ink-muted);">No pedimos registro ni correo. Solo escribe a quién hay que incomodar y adjunta evidencia si la tienes.</p>
+
+        <form id="denunciaForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="politicoInput">Nombre / Cargo del político o dependencia <span class="req-badge">Obligatorio</span></label>
+              <input type="text" id="politicoInput" required placeholder="Ej. Alcaldía / Diputado / Secretaría de Obras..." />
+            </div>
+
+            <div class="form-group">
+              <label for="ubicacionInput">Estado / Municipio (Opcional)</label>
+              <input type="text" id="ubicacionInput" placeholder="Ej. Guadalajara, Jalisco / CDMX / Querétaro..." />
+            </div>
+
+            <div class="form-group full">
+              <label for="tituloDenunciaInput">Título corto de la denuncia (Opcional)</label>
+              <input type="text" id="tituloDenunciaInput" placeholder="Ej. Calle pavimentada solo en papel desde hace 8 meses" />
+            </div>
+
+            <div class="form-group full">
+              <label for="descripcionDenunciaInput">Cuéntanos qué pasó (Opcional)</label>
+              <textarea id="descripcionDenunciaInput" placeholder="Describe fechas, hechos o contexto para que la comunidad entienda el caso..."></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label for="fotosInput">Evidencia fotográfica (Opcional — Máximo 3 imágenes)</label>
+              <input type="file" id="fotosInput" accept="image/jpeg,image/png,image/webp" multiple />
+              <small style="color: var(--ink-muted);">Las fotos se comprimen automáticamente y se limpian de metadatos GPS/EXIF antes de enviarse.</small>
+              <div id="fotosPreview" class="photo-preview-row"></div>
+            </div>
+          </div>
+
+          <div class="privacy-reminder">
+            🔒 <strong>Recordatorio de seguridad:</strong> Todas las denuncias pasan primero por moderación humana de Proyecto Escolar antes de aparecer en el muro. <strong>No subas credenciales INE, teléfonos ni domicilios particulares</strong> para proteger tu integridad y evitar bloqueos por datos personales.
+          </div>
+
+          <button type="submit" id="submitDenunciaBtn" class="btn btn-red" style="width:100%; max-width:340px;">🚀 Enviar denuncia al buzón</button>
+        </form>
+      </div>
+
+      <!-- MURO PÚBLICO DE DENUNCIAS -->
+      <div class="wall-toolbar">
+        <div>
+          <strong style="font-size: 21px;">🧱 Muro Público de Denuncias</strong>
+          <span id="denunciasCountBadge" style="margin-left: 8px; color: var(--ink-muted);">(0 publicadas)</span>
+        </div>
+
+        <div class="wall-filters">
+          <input type="text" id="searchDenunciasInput" placeholder="Buscar político o estado..." style="width: 210px; padding: 8px 12px;" />
+          <select id="sortDenunciasSelect" style="width: auto; padding: 8px 12px;">
+            <option value="votes">🔥 Más votadas</option>
+            <option value="recent">🕒 Más recientes</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="denunciasWallGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 2: BLOG / MURO EDITORIAL                                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-blog" class="section-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <h2 style="margin-bottom:2px;">✍️ Muro Editorial — Proyecto Escolar</h2>
+          <p style="margin:0; color:var(--ink-muted);">Boletines, avances de investigación y notas firmadas por el equipo.</p>
+        </div>
+        <button id="quickNewPostBtn" class="btn btn-red" type="button" style="display:none;">➕ Escribir nuevo post</button>
+      </div>
+
+      <div id="blogFeedList" class="blog-list"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 3: VIDEOTECA DVD ESQUEUMÓRFICA                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-dvds" class="section-panel">
+      <div class="dvd-shelf">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="color:#fff; margin-bottom:4px;">📀 COLECCIÓN EN DVD — ARCHIVO OFICIAL</h2>
+            <p style="margin:0; color:#a8a8b3;">Toca cualquier estuche de temporada para abrir el menú del disco y reproducir los capítulos.</p>
+          </div>
+          <button id="openAddVideoModalBtn" class="btn btn-yellow" type="button" style="display:none;">➕ Publicar link de YouTube</button>
+        </div>
+
+        <div class="dvd-cases-row" id="dvdCasesContainer">
+          <!-- Temporada 2026 -->
+          <div class="dvd-case" data-year="2026">
+            <div class="dvd-disc"></div>
+            <div class="dvd-cover-inner">
+              <span class="dvd-top-strip">EDICIÓN ESPECIAL • NTSC</span>
+              <div class="dvd-year-title">2026</div>
+              <p style="margin:0; font-size:15px; color:#d4d4d8;">Temporada 3 • Final Liga MX, Zona MACO, Senado 2 &amp; más</p>
+              <div class="dvd-barcode"></div>
+            </div>
+          </div>
+
+          <!-- Temporada 2025 -->
+          <div class="dvd-case" data-year="2025">
+            <div class="dvd-disc"></div>
+            <div class="dvd-cover-inner">
+              <span class="dvd-top-strip">EXAMEN EXTRAORDINARIO</span>
+              <div class="dvd-year-title">2025</div>
+              <p style="margin:0; font-size:15px; color:#d4d4d8;">Temporada 2 • Reportajes en calle, San Pedro &amp; especiales</p>
+              <div class="dvd-barcode"></div>
+            </div>
+          </div>
+
+          <!-- Temporada 2024 -->
+          <div class="dvd-case" data-year="2024">
+            <div class="dvd-disc"></div>
+            <div class="dvd-cover-inner">
+              <span class="dvd-top-strip">PRIMER SEMESTRE • CLÁSICOS</span>
+              <div class="dvd-year-title">2024</div>
+              <p style="margin:0; font-size:15px; color:#d4d4d8;">Temporada 1 • Los primeros cuestionamientos incómodos</p>
+              <div class="dvd-barcode"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menú activo del DVD seleccionado -->
+        <div id="dvdPlayerBox" class="dvd-player-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <strong id="dvdSelectedHeader" style="color:#39ff14; font-size:20px;">💿 DISCO INSERTADO: TEMPORADA 2026</strong>
+            <span style="color:#a8a8b3; font-size:15px;">YouTube (@ProyectoEscolarMX)</span>
+          </div>
+
+          <div class="yt-responsive">
+            <iframe id="ytEmbedFrame" src="https://www.youtube-nocookie.com/embed/FkbsW135Elk" title="Reproductor Proyecto Escolar" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+
+          <div style="margin-top:14px;">
+            <strong style="color:#fff;">Selección de escenas / capítulos:</strong>
+            <div id="dvdChaptersList" class="dvd-chapters"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 4: CÓMO TE PROTEGEMOS                                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-privacidad" class="section-panel">
+      <div class="sketch-box-alt">
+        <div class="tape"></div>
+        <h2>🛡️ Cómo cuidamos a quien denuncia (y por qué moderamos antes de publicar)</h2>
+        <p>Sabemos que señalar a un político o funcionario público en México requiere confianza. Diseñamos este cuaderno para reducir riesgos al mínimo sin complicarte la vida:</p>
+
+        <div class="form-grid" style="margin-top:16px;">
+          <div class="sketch-box" style="background: var(--bg-paper);">
+            <h3>1. Cero cuentas, cero rastreo</h3>
+            <p>No te pedimos crear usuario, ni correo electrónico, ni número de teléfono para subir una denuncia o votar. Tu participación es libre.</p>
+          </div>
+
+          <div class="sketch-box" style="background: var(--bg-paper);">
+            <h3>2. Borrado automático de huella GPS</h3>
+            <p>Cuando seleccionas una foto desde tu celular, nuestro sistema la redimensiona en tu propio navegador antes de enviarla. Ese proceso <strong>elimina automáticamente los metadatos EXIF</strong> (ubicación GPS, modelo de teléfono y hora exacta).</p>
+          </div>
+
+          <div class="sketch-box" style="background: var(--bg-paper);">
+            <h3>3. Filtro humano antes del muro</h3>
+            <p>Ninguna denuncia ni fotografía aparece en público al instante. El equipo de <strong>Proyecto Escolar</strong> revisa cada envío para evitar spam, contenido gráfico indebido o exposición de datos privados (como credenciales INE o domicilios particulares) que puedan meternos en problemas legales a ti o a nosotros.</p>
+          </div>
+
+          <div class="sketch-box" style="background: var(--bg-paper);">
+            <h3>4. Solo alertas internas a correo</h3>
+            <p>Cuando envías una denuncia, nuestro sistema únicamente nos manda un aviso corto a <code>hola@proyectoescolar.mx</code> para entrar a revisarla, manteniendo la evidencia resguardada en nuestra base de datos moderada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 5: CONTACTO CLÁSICO                                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-contacto" class="section-panel">
+      <div class="sketch-box" style="max-width: 680px; margin: 0 auto;">
+        <div class="tape"></div>
+        <h2>✉️ Escríbenos directo</h2>
+        <p style="color: var(--ink-muted);">Para prensa, colaboraciones, invitaciones o información confidencial directa hacia <strong>hola@proyectoescolar.mx</strong>.</p>
+
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="contactName">Tu nombre o seudónimo</label>
+            <input type="text" id="contactName" required placeholder="¿Cómo te decimos?" />
+          </div>
+          <div class="form-group">
+            <label for="contactEmail">Tu correo (por si quieres respuesta)</label>
+            <input type="email" id="contactEmail" required placeholder="tu@correo.com" />
+          </div>
+          <div class="form-group">
+            <label for="contactMessage">Mensaje</label>
+            <textarea id="contactMessage" required placeholder="Cuéntanos qué traes en mente..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-red" style="width:100%; max-width:340px;">📨 Enviar mensaje a Proyecto Escolar</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ROCA SECRETA EN LA ESQUINA INFERIOR DERECHA                           -->
+  <!-- ===================================================================== -->
+  <div class="secret-rock-zone" title="Una piedra común y corriente en el cuaderno...">
+    <button id="secretAdminKeyBtn" class="secret-key-btn" type="button">🔑 Admin</button>
+    <svg id="secretRockSvg" class="rock-cover" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 58C7 45 16 22 36 16C52 11 76 14 91 28C103 39 102 56 89 61C71 67 21 68 12 58Z" fill="#9ca3af" stroke="#141414" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M26 32C36 26 52 25 65 30" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 48C56 46 72 47 82 51" stroke="#4b5563" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE LOGIN / PANEL DE ADMINISTRACIÓN                              -->
+  <!-- ===================================================================== -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:22px;">🛠️ Centro de Mando</h2>
+        <button id="closeAdminModalBtn" class="btn btn-sm" type="button">✖ Cerrar</button>
+      </div>
+
+      <!-- Vista de Login -->
+      <div id="adminLoginView">
+        <p>Acceso exclusivo para moderadores de <strong>incomodaaunpolitico.mx</strong>.</p>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label for="adminEmail">Correo de administrador</label>
+            <input type="email" id="adminEmail" required placeholder="hola@proyectoescolar.mx" />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Contraseña</label>
+            <input type="password" id="adminPassword" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-red">Entrar al panel</button>
+        </form>
+      </div>
+
+      <!-- Vista de Panel Autenticado -->
+      <div id="adminDashboardView" style="display:none;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--accent-yellow); padding:10px 14px; border-radius:10px; border:2px solid var(--ink-main); margin-bottom:16px;">
+          <span id="adminUserLabel">Conectado como Admin</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="modalVisualEditBtn" class="btn btn-sm btn-yellow" type="button">🎨 Drag &amp; Drop</button>
+            <button id="adminLogoutBtn" class="btn btn-sm" type="button">Salir</button>
+          </div>
+        </div>
+
+        <!-- 1. Cola de moderación de denuncias -->
+        <h3>📥 Denuncias pendientes (<span id="pendingCount">0</span>)</h3>
+        <div id="pendingDenunciasList" style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;"></div>
+
+        <!-- 2. Gestionar estatus de denuncias publicadas -->
+        <h3>🏷️ Seguimiento de denuncias publicadas</h3>
+        <div id="approvedManageList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px;"></div>
+
+        <!-- 3. Publicar en el Blog Editorial -->
+        <h3>✍️ Nuevo post en el Muro Editorial</h3>
+        <form id="newBlogForm" class="sketch-box" style="margin-bottom:24px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="blogTitleInput">Título del post</label>
+              <input type="text" id="blogTitleInput" required placeholder="Ej. Fuimos a preguntar por qué no hay agua..." />
+            </div>
+            <div class="form-group">
+              <label for="blogSignatureSelect">Firma editorial</label>
+              <select id="blogSignatureSelect">
+                <option value="Redacción Proyecto Escolar">Redacción Proyecto Escolar</option>
+                <option value="Marco Abarca">Marco Abarca</option>
+                <option value="Enrique Bolaños">Enrique Bolaños</option>
+                <option value="Rafa Rosales">Rafa Rosales</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="blogBodyInput">Contenido del post</label>
+              <textarea id="blogBodyInput" required placeholder="Escribe aquí el boletín o crónica..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="blogLinkInput">Link externo (Opcional)</label>
+              <input type="url" id="blogLinkInput" placeholder="https://youtube.com/..." />
+            </div>
+            <div class="form-group">
+              <label for="blogImgInput">Imagen adjunta (Opcional)</label>
+              <input type="file" id="blogImgInput" accept="image/*" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-red">📌 Publicar en el muro</button>
+        </form>
+
+        <!-- 4. Agregar video de YouTube a DVD -->
+        <h3>📀 Agregar link de YouTube a la Videoteca DVD</h3>
+        <form id="addDvdVideoForm" class="sketch-box">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dvdVideoTitle">Título del capítulo</label>
+              <input type="text" id="dvdVideoTitle" required placeholder="Ej. Guadalajara sin agua | Proyecto Escolar" />
+            </div>
+            <div class="form-group">
+              <label for="dvdVideoYear">Temporada (Año)</label>
+              <select id="dvdVideoYear">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="dvdVideoUrl">URL de YouTube</label>
+              <input type="url" id="dvdVideoUrl" required placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-yellow">➕ Guardar enlace en el DVD</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal visor de imagen en grande -->
+  <div id="lightboxModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 900px; text-align:center;">
+      <img id="lightboxImg" src="" alt="Evidencia ampliada" style="max-width:100%; max-height:76vh; border:3px solid var(--ink-main); border-radius:8px;" />
+      <div style="margin-top:12px;">
+        <button id="closeLightboxBtn" class="btn" type="button">Cerrar imagen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (FIREBASE CONECTADO + WEBHOOK + DRAG & DROP)  -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, setDoc, getDoc, increment, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    // =========================================================================
+    // 1. CONFIGURACIÓN REAL DE FIREBASE Y WEBHOOK (WEB3FORMS)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAVFI-sE5S3Yi9u1Ntzl8neTof8SaXtfCU",
+      authDomain: "proyecto-escolar-a7a02.firebaseapp.com",
+      projectId: "proyecto-escolar-a7a02",
+      storageBucket: "proyecto-escolar-a7a02.firebasestorage.app",
+      messagingSenderId: "368614113693",
+      appId: "1:368614113693:web:f9e4945ed06363212bef74"
+    };
+
+    const WEB3FORMS_ACCESS_KEY = "ed61a08f-778d-4238-a5b6-b0f53ea52d6c";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // =========================================================================
+    // 2. CATÁLOGO BASE DE VIDEOS (@ProyectoEscolarMX)
+    // =========================================================================
+    const DEFAULT_VIDEOS = [
+      { id: "v1", year: "2026", title: "Final Liga MX: Chivas vs. Cruz Azul | Proyecto Escolar", youtubeId: "FkbsW135Elk" },
+      { id: "v2", year: "2026", title: "Senado 2 | Proyecto Escolar", youtubeId: "09SHGjbRUR0" },
+      { id: "v3", year: "2026", title: "Zona MACO 2: ¿Quién decide quién es artista? | Proyecto Escolar", youtubeId: "EMrPE3dsFPE" },
+      { id: "v4", year: "2026", title: "México vs. Corea del Sur | Proyecto Escolar", youtubeId: "0Pq2NsnARxo" },
+      { id: "v5", year: "2026", title: "BTS en México | Proyecto Escolar", youtubeId: "2PcHYHsZk-c" },
+      { id: "v6", year: "2025", title: "Entrevista especial: ¿Quién es Proyecto Escolar?", youtubeId: "7yRpis7oRnk" },
+      { id: "v7", year: "2024", title: "Periodismo, redes sociales y censura política", youtubeId: "UTaXB8PzKb4" }
+    ];
+
+    let state = {
+      denuncias: [],
+      blog: [],
+      videos: [...DEFAULT_VIDEOS],
+      selectedPhotosBase64: [],
+      selectedDvdYear: "2026",
+      isAdmin: false,
+      visualEditMode: false,
+      designConfig: {
+        bannerImg: "",
+        stickers: {}
+      }
+    };
+
+    // =========================================================================
+    // 3. UTILIDADES (TOAST, COMPRESIÓN SIN EXIF, EXTRACTOR YOUTUBE, WEBHOOK)
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => { box.style.display = "none"; }, 3600);
+    }
+
+    function compressImageStripExif(file, maxWidth = 960, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const base64 = canvas.toDataURL("image/webp", quality);
+            resolve(base64);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractYoutubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    async function sendEmailAlertOnly(subject, messageText, replyTo = "") {
+      if (!WEB3FORMS_ACCESS_KEY) return;
+      try {
+        await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject,
+            from_name: "Incomoda a un Político Web",
+            email: replyTo || "notificaciones@incomodaaunpolitico.mx",
+            message: messageText
+          })
+        });
+      } catch (err) {
+        console.warn("No se pudo enviar alerta webhook:", err);
+      }
+    }
+
+    // =========================================================================
+    // 4. CARGA DESDE CLOUD FIRESTORE
+    // =========================================================================
+    async function loadAllData() {
+      try {
+        const denSnap = await getDocs(collection(db, "denuncias"));
+        state.denuncias = denSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const blogSnap = await getDocs(collection(db, "blog"));
+        state.blog = blogSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const vidSnap = await getDocs(collection(db, "videos"));
+        const remoteVideos = vidSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        state.videos = [...DEFAULT_VIDEOS, ...remoteVideos];
+
+        const designSnap = await getDoc(doc(db, "config", "diseno"));
+        if (designSnap.exists()) {
+          state.designConfig = designSnap.data();
+        }
+      } catch (err) {
+        console.error("Error leyendo Firestore (revisa tus reglas de seguridad):", err);
+      }
+
+      applyDesignConfig();
+      renderDenunciasWall();
+      renderBlogFeed();
+      renderDvdChapters(state.selectedDvdYear);
+      if (state.isAdmin) renderAdminLists();
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE MÓDULOS
+    // =========================================================================
+    function getStampClass(estatus) {
+      if (estatus === "En revisión") return "stamp-revision";
+      if (estatus === "Ya lo fuimos a incomodar") return "stamp-incomodar";
+      if (estatus === "Con respuesta") return "stamp-respuesta";
+      return "stamp-recibida";
+    }
+
+    function renderDenunciasWall() {
+      const grid = document.getElementById("denunciasWallGrid");
+      const sortBy = document.getElementById("sortDenunciasSelect").value;
+      const searchTerm = document.getElementById("searchDenunciasInput").value.trim().toLowerCase();
+      const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
+
+      let list = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
+
+      if (searchTerm) {
+        list = list.filter(d =>
+          (d.politico || "").toLowerCase().includes(searchTerm) ||
+          (d.ubicacion || "").toLowerCase().includes(searchTerm) ||
+          (d.titulo || "").toLowerCase().includes(searchTerm)
+        );
+      }
+
+      list.sort((a, b) => {
+        if (sortBy === "votes") return (b.votos || 0) - (a.votos || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      document.getElementById("denunciasCountBadge").textContent = `(${list.length} publicadas)`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una arriba!</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const hasVoted = votedIds.includes(item.id);
+        const photosHtml = (item.fotos && item.fotos.length)
+          ? `<div class="evidence-gallery">${item.fotos.map(src => `<img src="${src}" alt="Evidencia" data-zoom="${src}" />`).join("")}</div>`
+          : "";
+
+        return `
+          <article class="sketch-box denuncia-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <span class="status-stamp ${getStampClass(item.estatusSeguimiento)}">${item.estatusSeguimiento || "Recibida"}</span>
+                ${item.ubicacion ? `<small style="color:var(--ink-muted);">📍 ${escapeHtml(item.ubicacion)}</small>` : ""}
+              </div>
+              <h3 style="margin-bottom:4px; color:var(--accent-red);">${escapeHtml(item.politico)}</h3>
+              ${item.titulo ? `<strong style="display:block; margin-bottom:6px;">${escapeHtml(item.titulo)}</strong>` : ""}
+              ${item.descripcion ? `<p style="margin:0 0 8px;">${escapeHtml(item.descripcion)}</p>` : ""}
+              ${photosHtml}
+            </div>
+
+            <div class="card-footer">
+              <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-denuncia="${item.id}" type="button">
+                ✊ ${hasVoted ? "Votada" : "Votar"} (${item.votos || 0})
+              </button>
+              <button class="btn btn-sm" data-share-title="${escapeHtml(item.politico)}" type="button">🔗 Compartir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderBlogFeed() {
+      const container = document.getElementById("blogFeedList");
+      const votedPosts = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
+      const sorted = [...state.blog].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="sketch-box-alt" style="text-align:center;">Aún no hay publicaciones editoriales. Entra al panel de administrador para escribir la primera.</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(post => {
+        const hasVoted = votedPosts.includes(post.id);
+        const rx = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
+        return `
+          <article class="sketch-box-alt">
+            <div class="tape"></div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <span class="signature-tag">✍️ ${escapeHtml(post.firma || "Redacción Proyecto Escolar")}</span>
+              <small style="color:var(--ink-muted);">${new Date(post.createdAt || Date.now()).toLocaleDateString("es-MX")}</small>
+            </div>
+            <h3 style="margin-bottom:8px;">${escapeHtml(post.titulo)}</h3>
+            <p style="white-space:pre-line; margin-top:0;">${escapeHtml(post.cuerpo)}</p>
+            ${post.imagen ? `<img src="${post.imagen}" class="blog-post-img" alt="Imagen del post" data-zoom="${post.imagen}" />` : ""}
+            ${post.link ? `<p><a href="${escapeHtml(post.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-yellow">🔗 Ver enlace adjunto</a></p>` : ""}
+
+            <div class="card-footer" style="flex-wrap:wrap;">
+              <div class="reactions-bar">
+                <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-blog="${post.id}" type="button">
+                  👍 Votar (${post.votos || 0})
+                </button>
+                ${["🔥", "😡", "👏", "👀"].map(emoji => `
+                  <button class="btn btn-sm" data-react-blog="${post.id}" data-emoji="${emoji}" type="button">
+                    ${emoji} ${rx[emoji] || 0}
+                  </button>
+                `).join("")}
+              </div>
+              <button class="btn btn-sm" data-share-title="${escapeHtml(post.titulo)}" type="button">📤 Compartir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderDvdChapters(year) {
+      state.selectedDvdYear = year;
+      document.getElementById("dvdSelectedHeader").textContent = `💿 DISCO INSERTADO: TEMPORADA ${year}`;
+      const list = state.videos.filter(v => String(v.year) === String(year));
+      const container = document.getElementById("dvdChaptersList");
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color:#a8a8b3;">Aún no hay capítulos cargados en el disco ${year}.</p>`;
+        return;
+      }
+
+      const first = list[0];
+      document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${first.youtubeId}`;
+
+      container.innerHTML = list.map((vid, idx) => `
+        <button class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${vid.youtubeId}" type="button">
+          <span>▶ ${idx + 1}.</span>
+          <span>${escapeHtml(vid.title)}</span>
+        </button>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 6. ENVÍO DE DENUNCIA (BASE64 SIN EXIF + FIRESTORE + ALERTA WEBHOOK)
+    // =========================================================================
+    document.getElementById("fotosInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files).slice(0, 3);
+      if (e.target.files.length > 3) {
+        showToast("⚠️ Máximo 3 fotos por denuncia. Se tomaron las primeras 3.");
+      }
+      state.selectedPhotosBase64 = [];
+      const preview = document.getElementById("fotosPreview");
+      preview.innerHTML = "Procesando y limpiando metadatos GPS...";
+
+      for (const file of files) {
+        const cleanBase64 = await compressImageStripExif(file, 960, 0.7);
+        state.selectedPhotosBase64.push(cleanBase64);
+      }
+
+      renderPhotoPreviews();
+    });
+
+    function renderPhotoPreviews() {
+      const preview = document.getElementById("fotosPreview");
+      preview.innerHTML = state.selectedPhotosBase64.map((src, i) => `
+        <div class="photo-thumb">
+          <img src="${src}" alt="Vista previa ${i + 1}" />
+          <button type="button" data-remove-photo="${i}">×</button>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("fotosPreview").addEventListener("click", (e) => {
+      const idx = e.target.getAttribute("data-remove-photo");
+      if (idx !== null) {
+        state.selectedPhotosBase64.splice(Number(idx), 1);
+        renderPhotoPreviews();
+      }
+    });
+
+    document.getElementById("denunciaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitDenunciaBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Guardando en buzón seguro...";
+
+      const nuevaDenuncia = {
+        politico: document.getElementById("politicoInput").value.trim(),
+        ubicacion: document.getElementById("ubicacionInput").value.trim(),
+        titulo: document.getElementById("tituloDenunciaInput").value.trim(),
+        descripcion: document.getElementById("descripcionDenunciaInput").value.trim(),
+        fotos: [...state.selectedPhotosBase64],
+        estadoModeracion: "pendiente",
+        estatusSeguimiento: "Recibida",
+        votos: 0,
+        createdAt: Date.now()
+      };
+
+      try {
+        await addDoc(collection(db, "denuncias"), {
+          ...nuevaDenuncia,
+          serverTimestamp: serverTimestamp()
+        });
+
+        await sendEmailAlertOnly(
+          "🚨 Nueva denuncia pendiente en incomodaaunpolitico.mx",
+          "Hola equipo de Proyecto Escolar:\n\nSe recibió una nueva denuncia ciudadana en el buzón y está esperando revisión en el panel de administración de incomodaaunpolitico.mx.\n\n(Por seguridad y privacidad, el texto y las imágenes permanecen únicamente dentro de la base de datos moderada)."
+        );
+
+        e.target.reset();
+        state.selectedPhotosBase64 = [];
+        renderPhotoPreviews();
+        showToast("✅ ¡Denuncia recibida! Entró a revisión y ya enviamos aviso al equipo.");
+        await loadAllData();
+      } catch (err) {
+        console.error(err);
+        showToast("❌ Error al guardar en Firebase. Verifica las reglas de Firestore.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Enviar denuncia al buzón";
+      }
+    });
+
+    // =========================================================================
+    // 7. VOTOS, REACCIONES, COMPARTIR Y CONTACTO
+    // =========================================================================
+    document.addEventListener("click", async (e) => {
+      const voteDenId = e.target.closest("[data-vote-denuncia]")?.getAttribute("data-vote-denuncia");
+      if (voteDenId) {
+        const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
+        if (votedIds.includes(voteDenId)) {
+          showToast("✊ Ya votaste esta denuncia desde este dispositivo.");
+          return;
+        }
+        votedIds.push(voteDenId);
+        localStorage.setItem("pe_voted_denuncias", JSON.stringify(votedIds));
+
+        const item = state.denuncias.find(d => d.id === voteDenId);
+        if (item) item.votos = (item.votos || 0) + 1;
+        renderDenunciasWall();
+
+        await updateDoc(doc(db, "denuncias", voteDenId), { votos: increment(1) });
+        showToast("🔥 ¡Voto sumado!");
+      }
+
+      const voteBlogId = e.target.closest("[data-vote-blog]")?.getAttribute("data-vote-blog");
+      if (voteBlogId) {
+        const votedIds = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
+        if (votedIds.includes(voteBlogId)) {
+          showToast("👍 Ya votaste este post.");
+          return;
+        }
+        votedIds.push(voteBlogId);
+        localStorage.setItem("pe_voted_blog", JSON.stringify(votedIds));
+
+        const post = state.blog.find(p => p.id === voteBlogId);
+        if (post) post.votos = (post.votos || 0) + 1;
+        renderBlogFeed();
+
+        await updateDoc(doc(db, "blog", voteBlogId), { votos: increment(1) });
+      }
+
+      const reactBtn = e.target.closest("[data-react-blog]");
+      if (reactBtn) {
+        const postId = reactBtn.getAttribute("data-react-blog");
+        const emoji = reactBtn.getAttribute("data-emoji");
+        const post = state.blog.find(p => p.id === postId);
+        if (post) {
+          post.reacciones = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
+          post.reacciones[emoji] = (post.reacciones[emoji] || 0) + 1;
+          renderBlogFeed();
+          await updateDoc(doc(db, "blog", postId), { [`reacciones.${emoji}`]: increment(1) });
+        }
+      }
+
+      const shareTitle = e.target.closest("[data-share-title]")?.getAttribute("data-share-title");
+      if (shareTitle) {
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+          navigator.share({ title: `Incomoda a un Político: ${shareTitle}`, url: shareUrl });
+        } else {
+          navigator.clipboard.writeText(`${shareTitle} — ${shareUrl}`);
+          showToast("🔗 Enlace copiado al portapapeles");
+        }
+      }
+
+      const zoomSrc = e.target.getAttribute("data-zoom");
+      if (zoomSrc) {
+        document.getElementById("lightboxImg").src = zoomSrc;
+        document.getElementById("lightboxModal").classList.add("open");
+      }
+
+      const dvdCase = e.target.closest(".dvd-case");
+      if (dvdCase) {
+        const year = dvdCase.getAttribute("data-year");
+        renderDvdChapters(year);
+        showToast(`💿 Disco ${year} cargado`);
+      }
+
+      const chapterBtn = e.target.closest(".chapter-item");
+      if (chapterBtn) {
+        document.querySelectorAll(".chapter-item").forEach(b => b.classList.remove("active"));
+        chapterBtn.classList.add("active");
+        const ytId = chapterBtn.getAttribute("data-yt-id");
+        document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+      }
+    });
+
+    document.getElementById("closeLightboxBtn").addEventListener("click", () => {
+      document.getElementById("lightboxModal").classList.remove("open");
+    });
+
+    document.getElementById("sortDenunciasSelect").addEventListener("change", renderDenunciasWall);
+    document.getElementById("searchDenunciasInput").addEventListener("input", renderDenunciasWall);
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const msg = document.getElementById("contactMessage").value.trim();
+
+      await sendEmailAlertOnly(
+        `✉️ Mensaje de contacto de ${name} — incomodaaunpolitico.mx`,
+        `Nombre: ${name}\nCorreo: ${email}\n\nMensaje:\n${msg}`,
+        email
+      );
+      e.target.reset();
+      showToast("📨 ¡Mensaje enviado a hola@proyectoescolar.mx!");
+    });
+
+    // =========================================================================
+    // 8. NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.getAttribute("data-tab")}`).classList.add("active");
+      });
+    });
+
+    const themeBtn = document.getElementById("themeToggleBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      themeBtn.textContent = isDark ? "📓 Modo Libreta" : "🌙 Modo Oscuro";
+    });
+
+    // =========================================================================
+    // 9. ROCA SECRETA + PANEL ADMIN (FIREBASE AUTH) + MODO EDITOR DRAG & DROP
+    // =========================================================================
+    const rockSvg = document.getElementById("secretRockSvg");
+    rockSvg.addEventListener("click", () => {
+      rockSvg.classList.toggle("moved");
+    });
+
+    const adminModal = document.getElementById("adminModal");
+    document.getElementById("secretAdminKeyBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+    document.getElementById("adminPanelTriggerBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+    document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
+      adminModal.classList.remove("open");
+    });
+    document.getElementById("quickNewPostBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+    document.getElementById("openAddVideoModalBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+
+    function setAdminUI(isLoggedIn, label = "Admin") {
+      state.isAdmin = isLoggedIn;
+      document.getElementById("adminLoginView").style.display = isLoggedIn ? "none" : "block";
+      document.getElementById("adminDashboardView").style.display = isLoggedIn ? "block" : "none";
+      document.getElementById("adminPanelTriggerBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("visualEditorToggleBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("quickNewPostBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("openAddVideoModalBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("adminUserLabel").textContent = `🔓 Conectado como ${label}`;
+      if (isLoggedIn) renderAdminLists();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setAdminUI(true, user.email);
+        await loadAllData();
+      } else {
+        setAdminUI(false);
+      }
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast("🔓 Sesión de administrador iniciada");
+      } catch (err) {
+        showToast("❌ Correo o contraseña incorrectos en Firebase Auth");
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      setAdminUI(false);
+      state.visualEditMode = false;
+      document.body.classList.remove("visual-edit-active");
+      adminModal.classList.remove("open");
+    });
+
+    function renderAdminLists() {
+      const pending = state.denuncias.filter(d => d.estadoModeracion === "pendiente");
+      const approved = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
+      document.getElementById("pendingCount").textContent = pending.length;
+
+      const pendingBox = document.getElementById("pendingDenunciasList");
+      pendingBox.innerHTML = pending.length === 0
+        ? `<p style="color:var(--ink-muted);">No hay denuncias pendientes por moderar.</p>`
+        : pending.map(d => `
+          <div class="sketch-box" style="padding:12px;">
+            <strong>${escapeHtml(d.politico)}</strong> ${d.ubicacion ? `(${escapeHtml(d.ubicacion)})` : ""}
+            <p style="margin:4px 0;">${escapeHtml(d.titulo || "")} — ${escapeHtml(d.descripcion || "")}</p>
+            ${(d.fotos || []).length ? `<div class="evidence-gallery">${d.fotos.map(f => `<img src="${f}" data-zoom="${f}" />`).join("")}</div>` : ""}
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <button class="btn btn-sm btn-yellow" data-approve-id="${d.id}" type="button">✅ Aprobar al muro</button>
+              <button class="btn btn-sm btn-red" data-reject-id="${d.id}" type="button">🗑️ Rechazar</button>
+            </div>
+          </div>
+        `).join("");
+
+      const approvedBox = document.getElementById("approvedManageList");
+      approvedBox.innerHTML = approved.map(d => `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px;">
+          <span><strong>${escapeHtml(d.politico)}</strong> (${d.votos || 0} votos)</span>
+          <select data-status-id="${d.id}" style="width:auto; padding:4px 10px;">
+            ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta"].map(st =>
+              `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
+            ).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("adminDashboardView").addEventListener("click", async (e) => {
+      const approveId = e.target.getAttribute("data-approve-id");
+      if (approveId) {
+        await updateDoc(doc(db, "denuncias", approveId), { estadoModeracion: "aprobada" });
+        await loadAllData();
+        showToast("✅ Denuncia aprobada y publicada en el muro");
+      }
+
+      const rejectId = e.target.getAttribute("data-reject-id");
+      if (rejectId) {
+        await deleteDoc(doc(db, "denuncias", rejectId));
+        await loadAllData();
+        showToast("🗑️ Denuncia eliminada");
+      }
+    });
+
+    document.getElementById("adminDashboardView").addEventListener("change", async (e) => {
+      const statusId = e.target.getAttribute("data-status-id");
+      if (statusId) {
+        const newStatus = e.target.value;
+        await updateDoc(doc(db, "denuncias", statusId), { estatusSeguimiento: newStatus });
+        await loadAllData();
+        showToast(`🏷️ Estatus actualizado a: ${newStatus}`);
+      }
+    });
+
+    document.getElementById("newBlogForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const imgFile = document.getElementById("blogImgInput").files[0];
+      let imgBase64 = "";
+      if (imgFile) {
+        imgBase64 = await compressImageStripExif(imgFile, 1080, 0.75);
+      }
+
+      const newPost = {
+        titulo: document.getElementById("blogTitleInput").value.trim(),
+        firma: document.getElementById("blogSignatureSelect").value,
+        cuerpo: document.getElementById("blogBodyInput").value.trim(),
+        link: document.getElementById("blogLinkInput").value.trim(),
+        imagen: imgBase64,
+        votos: 0,
+        reacciones: { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 },
+        createdAt: Date.now()
+      };
+
+      await addDoc(collection(db, "blog"), newPost);
+      e.target.reset();
+      await loadAllData();
+      showToast("✍️ Post publicado en el Muro Editorial");
+    });
+
+    document.getElementById("addDvdVideoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("dvdVideoUrl").value.trim();
+      const ytId = extractYoutubeId(url);
+      if (!ytId) {
+        showToast("⚠️ Pega un enlace válido de YouTube");
+        return;
+      }
+
+      const newVid = {
+        title: document.getElementById("dvdVideoTitle").value.trim(),
+        year: document.getElementById("dvdVideoYear").value,
+        youtubeId: ytId
+      };
+
+      await addDoc(collection(db, "videos"), newVid);
+      e.target.reset();
+      await loadAllData();
+      renderDvdChapters(newVid.year);
+      showToast(`📀 Video agregado al DVD ${newVid.year}`);
+    });
+
+    // =========================================================================
+    // 10. MODO EDITOR VISUAL (DRAG & DROP DE BANNERS Y STICKERS + TOUCH)
+    // =========================================================================
+    function toggleVisualEditor() {
+      state.visualEditMode = !state.visualEditMode;
+      document.body.classList.toggle("visual-edit-active", state.visualEditMode);
+      showToast(state.visualEditMode
+        ? "🎨 Modo Editor activo: arrastra imágenes al banner o mueve los stickers"
+        : "💾 Cambios visuales guardados");
+    }
+
+    document.getElementById("visualEditorToggleBtn").addEventListener("click", toggleVisualEditor);
+    document.getElementById("modalVisualEditBtn").addEventListener("click", () => {
+      adminModal.classList.remove("open");
+      toggleVisualEditor();
+    });
+
+    const bannerDropzone = document.getElementById("bannerDropzone");
+    const bannerFileInput = document.getElementById("bannerFileInput");
+
+    bannerDropzone.addEventListener("click", () => bannerFileInput.click());
+    bannerDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      bannerDropzone.style.background = "rgba(57, 255, 20, 0.2)";
+    });
+    bannerDropzone.addEventListener("dragleave", () => {
+      bannerDropzone.style.background = "rgba(217, 30, 42, 0.08)";
+    });
+    bannerDropzone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) {
+        await updateBannerImage(file);
+      }
+    });
+    bannerFileInput.addEventListener("change", async (e) => {
+      if (e.target.files[0]) await updateBannerImage(e.target.files[0]);
+    });
+
+    async function updateBannerImage(file) {
+      const base64 = await compressImageStripExif(file, 1200, 0.78);
+      state.designConfig.bannerImg = base64;
+      applyDesignConfig();
+      await persistDesignConfig();
+      showToast("🖼️ Banner actualizado en vivo");
+    }
+
+    document.querySelectorAll(".floating-sticker").forEach(sticker => {
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      const startDrag = (clientX, clientY) => {
+        if (!state.visualEditMode) return;
+        dragging = true;
+        offsetX = clientX - sticker.offsetLeft;
+        offsetY = clientY - sticker.offsetTop;
+      };
+
+      const moveDrag = (clientX, clientY) => {
+        if (!dragging) return;
+        sticker.style.left = `${clientX - offsetX}px`;
+        sticker.style.top = `${clientY - offsetY}px`;
+        sticker.style.right = "auto";
+      };
+
+      const endDrag = async () => {
+        if (!dragging) return;
+        dragging = false;
+        state.designConfig.stickers[sticker.id] = {
+          left: sticker.style.left,
+          top: sticker.style.top
+        };
+        await persistDesignConfig();
+      };
+
+      sticker.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener("mouseup", endDrag);
+
+      sticker.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        startDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        moveDrag(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener("touchend", endDrag);
+    });
+
+    function applyDesignConfig() {
+      const bannerImg = document.getElementById("customBannerImg");
+      if (state.designConfig.bannerImg) {
+        bannerImg.src = state.designConfig.bannerImg;
+        bannerImg.style.display = "block";
+      }
+      Object.entries(state.designConfig.stickers || {}).forEach(([id, pos]) => {
+        const el = document.getElementById(id);
+        if (el && pos.left && pos.top) {
+          el.style.left = pos.left;
+          el.style.top = pos.top;
+          el.style.right = "auto";
+        }
+      });
+    }
+
+    async function persistDesignConfig() {
+      await setDoc(doc(db, "config", "diseno"), state.designConfig, { merge: true });
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
