@@ -1437,4 +1437,1043 @@
         </form>
 
         <!-- 4. Agregar video de YouTube a DVD -->
-        <h3>📀 Agregar link de YouTube
+        <h3>📀 Agregar link de YouTube a la Videoteca DVD</h3>
+        <form id="addDvdVideoForm" class="sketch-box">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dvdVideoTitle">Título del capítulo</label>
+              <input type="text" id="dvdVideoTitle" required placeholder="Ej. Guadalajara sin agua | Proyecto Escolar" />
+            </div>
+            <div class="form-group">
+              <label for="dvdVideoYear">Temporada (Año)</label>
+              <select id="dvdVideoYear">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="dvdVideoUrl">URL de YouTube</label>
+              <input type="url" id="dvdVideoUrl" required placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-yellow">➕ Guardar enlace en el DVD</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal visor de imagen en grande -->
+  <div id="lightboxModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 900px; text-align:center;">
+      <img id="lightboxImg" src="" alt="Evidencia ampliada" style="max-width:100%; max-height:76vh; border:3px solid var(--ink-main); border-radius:8px;" />
+      <div style="margin-top:12px;">
+        <button id="closeLightboxBtn" class="btn" type="button">Cerrar imagen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (FIREBASE + WEBHOOK + EDITOR TOTAL + STICKERS)-->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, setDoc, getDoc, increment, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    // =========================================================================
+    // 1. CONFIGURACIÓN REAL DE FIREBASE Y WEBHOOK (WEB3FORMS)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAVFI-sE5S3Yi9u1Ntzl8neTof8SaXtfCU",
+      authDomain: "proyecto-escolar-a7a02.firebaseapp.com",
+      projectId: "proyecto-escolar-a7a02",
+      storageBucket: "proyecto-escolar-a7a02.firebasestorage.app",
+      messagingSenderId: "368614113693",
+      appId: "1:368614113693:web:f9e4945ed06363212bef74"
+    };
+
+    const WEB3FORMS_ACCESS_KEY = "ed61a08f-778d-4238-a5b6-b0f53ea52d6c";
+    const MAX_STICKERS = 12;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // =========================================================================
+    // 2. CATÁLOGO BASE DE VIDEOS Y STICKERS POR DEFECTO
+    // =========================================================================
+    const DEFAULT_VIDEOS = [
+      { id: "v1", year: "2026", title: "Final Liga MX: Chivas vs. Cruz Azul | Proyecto Escolar", youtubeId: "FkbsW135Elk" },
+      { id: "v2", year: "2026", title: "Senado 2 | Proyecto Escolar", youtubeId: "09SHGjbRUR0" },
+      { id: "v3", year: "2026", title: "Zona MACO 2: ¿Quién decide quién es artista? | Proyecto Escolar", youtubeId: "EMrPE3dsFPE" },
+      { id: "v4", year: "2026", title: "México vs. Corea del Sur | Proyecto Escolar", youtubeId: "0Pq2NsnARxo" },
+      { id: "v5", year: "2026", title: "BTS en México | Proyecto Escolar", youtubeId: "2PcHYHsZk-c" },
+      { id: "v6", year: "2025", title: "Entrevista especial: ¿Quién es Proyecto Escolar?", youtubeId: "7yRpis7oRnk" },
+      { id: "v7", year: "2024", title: "Periodismo, redes sociales y censura política", youtubeId: "UTaXB8PzKb4" }
+    ];
+
+    const DEFAULT_STICKERS = [
+      { id: "stk-1", type: "text", text: "¡SIN CENSURA!", bg: "#ffe962", xPct: 72, yPx: 118, rotate: 4 },
+      { id: "stk-2", type: "text", text: "CUADERNO CIUDADANO", bg: "#ffccd5", xPct: 68, yPx: 270, rotate: -5 }
+    ];
+
+    // Guardar copia de textos originales para el botón "Restaurar textos"
+    const ORIGINAL_TEXTS = {};
+    document.querySelectorAll("[data-editable-id]").forEach(el => {
+      ORIGINAL_TEXTS[el.getAttribute("data-editable-id")] = el.innerHTML;
+    });
+
+    let state = {
+      denuncias: [],
+      blog: [],
+      videos: [...DEFAULT_VIDEOS],
+      selectedPhotosBase64: [],
+      selectedDvdYear: "2026",
+      isAdmin: false,
+      visualEditMode: false,
+      designConfig: {
+        bannerImg: "",
+        texts: {},
+        stickersList: [...DEFAULT_STICKERS]
+      }
+    };
+
+    // =========================================================================
+    // 3. UTILIDADES
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => { box.style.display = "none"; }, 3600);
+    }
+
+    function compressImageStripExif(file, maxWidth = 960, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const base64 = canvas.toDataURL("image/webp", quality);
+            resolve(base64);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function extractYoutubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    async function sendEmailAlertOnly(subject, messageText, replyTo = "") {
+      if (!WEB3FORMS_ACCESS_KEY) return;
+      try {
+        await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject,
+            from_name: "Incomoda a un Político Web",
+            email: replyTo || "notificaciones@incomodaaunpolitico.mx",
+            message: messageText
+          })
+        });
+      } catch (err) {
+        console.warn("No se pudo enviar alerta webhook:", err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 4. CARGA DESDE CLOUD FIRESTORE
+    // =========================================================================
+    async function loadAllData() {
+      try {
+        const denSnap = await getDocs(collection(db, "denuncias"));
+        state.denuncias = denSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const blogSnap = await getDocs(collection(db, "blog"));
+        state.blog = blogSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const vidSnap = await getDocs(collection(db, "videos"));
+        const remoteVideos = vidSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        state.videos = [...DEFAULT_VIDEOS, ...remoteVideos];
+
+        const designSnap = await getDoc(doc(db, "config", "diseno"));
+        if (designSnap.exists()) {
+          const data = designSnap.data();
+          state.designConfig = {
+            bannerImg: data.bannerImg || "",
+            texts: data.texts || {},
+            stickersList: Array.isArray(data.stickersList) ? data.stickersList : [...DEFAULT_STICKERS]
+          };
+        }
+      } catch (err) {
+        console.error("Error leyendo Firestore:", err);
+      }
+
+      applyDesignConfig();
+      renderDenunciasWall();
+      renderBlogFeed();
+      renderDvdChapters(state.selectedDvdYear);
+      if (state.isAdmin) renderAdminLists();
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE MÓDULOS
+    // =========================================================================
+    function getStampClass(estatus) {
+      if (estatus === "En revisión") return "stamp-revision";
+      if (estatus === "Ya lo fuimos a incomodar") return "stamp-incomodar";
+      if (estatus === "Con respuesta") return "stamp-respuesta";
+      return "stamp-recibida";
+    }
+
+    function renderDenunciasWall() {
+      const grid = document.getElementById("denunciasWallGrid");
+      const sortBy = document.getElementById("sortDenunciasSelect").value;
+      const searchTerm = document.getElementById("searchDenunciasInput").value.trim().toLowerCase();
+      const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
+
+      let list = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
+
+      if (searchTerm) {
+        list = list.filter(d =>
+          (d.politico || "").toLowerCase().includes(searchTerm) ||
+          (d.ubicacion || "").toLowerCase().includes(searchTerm) ||
+          (d.titulo || "").toLowerCase().includes(searchTerm)
+        );
+      }
+
+      list.sort((a, b) => {
+        if (sortBy === "votes") return (b.votos || 0) - (a.votos || 0);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      document.getElementById("denunciasCountBadge").textContent = `(${list.length} publicadas)`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una arriba!</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const hasVoted = votedIds.includes(item.id);
+        const photosHtml = (item.fotos && item.fotos.length)
+          ? `<div class="evidence-gallery">${item.fotos.map(src => `<img src="${src}" alt="Evidencia" data-zoom="${src}" />`).join("")}</div>`
+          : "";
+
+        return `
+          <article class="sketch-box denuncia-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <span class="status-stamp ${getStampClass(item.estatusSeguimiento)}">${item.estatusSeguimiento || "Recibida"}</span>
+                ${item.ubicacion ? `<small style="color:var(--ink-muted);">📍 ${escapeHtml(item.ubicacion)}</small>` : ""}
+              </div>
+              <h3 style="margin-bottom:4px; color:var(--accent-red);">${escapeHtml(item.politico)}</h3>
+              ${item.titulo ? `<strong style="display:block; margin-bottom:6px;">${escapeHtml(item.titulo)}</strong>` : ""}
+              ${item.descripcion ? `<p style="margin:0 0 8px;">${escapeHtml(item.descripcion)}</p>` : ""}
+              ${photosHtml}
+            </div>
+
+            <div class="card-footer">
+              <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-denuncia="${item.id}" type="button">
+                ✊ ${hasVoted ? "Votada" : "Votar"} (${item.votos || 0})
+              </button>
+              <button class="btn btn-sm" data-share-title="${escapeHtml(item.politico)}" type="button">🔗 Compartir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderBlogFeed() {
+      const container = document.getElementById("blogFeedList");
+      const votedPosts = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
+      const sorted = [...state.blog].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="sketch-box-alt" style="text-align:center;">Aún no hay publicaciones editoriales. Entra al panel de administrador para escribir la primera.</div>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(post => {
+        const hasVoted = votedPosts.includes(post.id);
+        const rx = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
+        return `
+          <article class="sketch-box-alt">
+            <div class="tape"></div>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <span class="signature-tag">✍️ ${escapeHtml(post.firma || "Redacción Proyecto Escolar")}</span>
+              <small style="color:var(--ink-muted);">${new Date(post.createdAt || Date.now()).toLocaleDateString("es-MX")}</small>
+            </div>
+            <h3 style="margin-bottom:8px;">${escapeHtml(post.titulo)}</h3>
+            <p style="white-space:pre-line; margin-top:0;">${escapeHtml(post.cuerpo)}</p>
+            ${post.imagen ? `<img src="${post.imagen}" class="blog-post-img" alt="Imagen del post" data-zoom="${post.imagen}" />` : ""}
+            ${post.link ? `<p><a href="${escapeHtml(post.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-yellow">🔗 Ver enlace adjunto</a></p>` : ""}
+
+            <div class="card-footer" style="flex-wrap:wrap;">
+              <div class="reactions-bar">
+                <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-blog="${post.id}" type="button">
+                  👍 Votar (${post.votos || 0})
+                </button>
+                ${["🔥", "😡", "👏", "👀"].map(emoji => `
+                  <button class="btn btn-sm" data-react-blog="${post.id}" data-emoji="${emoji}" type="button">
+                    ${emoji} ${rx[emoji] || 0}
+                  </button>
+                `).join("")}
+              </div>
+              <button class="btn btn-sm" data-share-title="${escapeHtml(post.titulo)}" type="button">📤 Compartir</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderDvdChapters(year) {
+      state.selectedDvdYear = year;
+      document.getElementById("dvdSelectedHeader").textContent = `💿 DISCO INSERTADO: TEMPORADA ${year}`;
+      const list = state.videos.filter(v => String(v.year) === String(year));
+      const container = document.getElementById("dvdChaptersList");
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color:#a8a8b3;">Aún no hay capítulos cargados en el disco ${year}.</p>`;
+        return;
+      }
+
+      const first = list[0];
+      document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${first.youtubeId}`;
+
+      container.innerHTML = list.map((vid, idx) => `
+        <button class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${vid.youtubeId}" type="button">
+          <span>▶ ${idx + 1}.</span>
+          <span>${escapeHtml(vid.title)}</span>
+        </button>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 6. ENVÍO DE DENUNCIA (BASE64 SIN EXIF + FIRESTORE + ALERTA WEBHOOK)
+    // =========================================================================
+    document.getElementById("fotosInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files).slice(0, 3);
+      if (e.target.files.length > 3) {
+        showToast("⚠️ Máximo 3 fotos por denuncia. Se tomaron las primeras 3.");
+      }
+      state.selectedPhotosBase64 = [];
+      const preview = document.getElementById("fotosPreview");
+      preview.innerHTML = "Procesando y limpiando metadatos GPS...";
+
+      for (const file of files) {
+        const cleanBase64 = await compressImageStripExif(file, 960, 0.7);
+        state.selectedPhotosBase64.push(cleanBase64);
+      }
+
+      renderPhotoPreviews();
+    });
+
+    function renderPhotoPreviews() {
+      const preview = document.getElementById("fotosPreview");
+      preview.innerHTML = state.selectedPhotosBase64.map((src, i) => `
+        <div class="photo-thumb">
+          <img src="${src}" alt="Vista previa ${i + 1}" />
+          <button type="button" data-remove-photo="${i}">×</button>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("fotosPreview").addEventListener("click", (e) => {
+      const idx = e.target.getAttribute("data-remove-photo");
+      if (idx !== null) {
+        state.selectedPhotosBase64.splice(Number(idx), 1);
+        renderPhotoPreviews();
+      }
+    });
+
+    document.getElementById("denunciaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitDenunciaBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Guardando en buzón seguro...";
+
+      const nuevaDenuncia = {
+        politico: document.getElementById("politicoInput").value.trim(),
+        ubicacion: document.getElementById("ubicacionInput").value.trim(),
+        titulo: document.getElementById("tituloDenunciaInput").value.trim(),
+        descripcion: document.getElementById("descripcionDenunciaInput").value.trim(),
+        fotos: [...state.selectedPhotosBase64],
+        estadoModeracion: "pendiente",
+        estatusSeguimiento: "Recibida",
+        votos: 0,
+        createdAt: Date.now()
+      };
+
+      try {
+        await addDoc(collection(db, "denuncias"), {
+          ...nuevaDenuncia,
+          serverTimestamp: serverTimestamp()
+        });
+
+        await sendEmailAlertOnly(
+          "🚨 Nueva denuncia pendiente en incomodaaunpolitico.mx",
+          "Hola equipo de Proyecto Escolar:\n\nSe recibió una nueva denuncia ciudadana en el buzón y está esperando revisión en el panel de administración de incomodaaunpolitico.mx.\n\n(Por seguridad y privacidad, el texto y las imágenes permanecen únicamente dentro de la base de datos moderada)."
+        );
+
+        e.target.reset();
+        state.selectedPhotosBase64 = [];
+        renderPhotoPreviews();
+        showToast("✅ ¡Denuncia recibida! Entró a revisión y ya enviamos aviso al equipo.");
+        await loadAllData();
+      } catch (err) {
+        console.error(err);
+        showToast("❌ Error al guardar en Firebase. Verifica las reglas de Firestore.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Enviar denuncia al buzón";
+      }
+    });
+
+    // =========================================================================
+    // 7. VOTOS, REACCIONES, COMPARTIR Y CONTACTO
+    // =========================================================================
+    document.addEventListener("click", async (e) => {
+      const voteDenId = e.target.closest("[data-vote-denuncia]")?.getAttribute("data-vote-denuncia");
+      if (voteDenId) {
+        const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
+        if (votedIds.includes(voteDenId)) {
+          showToast("✊ Ya votaste esta denuncia desde este dispositivo.");
+          return;
+        }
+        votedIds.push(voteDenId);
+        localStorage.setItem("pe_voted_denuncias", JSON.stringify(votedIds));
+
+        const item = state.denuncias.find(d => d.id === voteDenId);
+        if (item) item.votos = (item.votos || 0) + 1;
+        renderDenunciasWall();
+
+        await updateDoc(doc(db, "denuncias", voteDenId), { votos: increment(1) });
+        showToast("🔥 ¡Voto sumado!");
+      }
+
+      const voteBlogId = e.target.closest("[data-vote-blog]")?.getAttribute("data-vote-blog");
+      if (voteBlogId) {
+        const votedIds = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
+        if (votedIds.includes(voteBlogId)) {
+          showToast("👍 Ya votaste este post.");
+          return;
+        }
+        votedIds.push(voteBlogId);
+        localStorage.setItem("pe_voted_blog", JSON.stringify(votedIds));
+
+        const post = state.blog.find(p => p.id === voteBlogId);
+        if (post) post.votos = (post.votos || 0) + 1;
+        renderBlogFeed();
+
+        await updateDoc(doc(db, "blog", voteBlogId), { votos: increment(1) });
+      }
+
+      const reactBtn = e.target.closest("[data-react-blog]");
+      if (reactBtn) {
+        const postId = reactBtn.getAttribute("data-react-blog");
+        const emoji = reactBtn.getAttribute("data-emoji");
+        const post = state.blog.find(p => p.id === postId);
+        if (post) {
+          post.reacciones = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
+          post.reacciones[emoji] = (post.reacciones[emoji] || 0) + 1;
+          renderBlogFeed();
+          await updateDoc(doc(db, "blog", postId), { [`reacciones.${emoji}`]: increment(1) });
+        }
+      }
+
+      const shareTitle = e.target.closest("[data-share-title]")?.getAttribute("data-share-title");
+      if (shareTitle) {
+        const shareUrl = window.location.href;
+        if (navigator.share) {
+          navigator.share({ title: `Incomoda a un Político: ${shareTitle}`, url: shareUrl });
+        } else {
+          navigator.clipboard.writeText(`${shareTitle} — ${shareUrl}`);
+          showToast("🔗 Enlace copiado al portapapeles");
+        }
+      }
+
+      const zoomSrc = e.target.getAttribute("data-zoom");
+      if (zoomSrc) {
+        document.getElementById("lightboxImg").src = zoomSrc;
+        document.getElementById("lightboxModal").classList.add("open");
+      }
+
+      // Evitar cambiar DVD si estamos editando texto en Modo Editor
+      const dvdCase = e.target.closest(".dvd-case");
+      if (dvdCase && !state.visualEditMode) {
+        const year = dvdCase.getAttribute("data-year");
+        renderDvdChapters(year);
+        showToast(`💿 Disco ${year} cargado`);
+      }
+
+      const chapterBtn = e.target.closest(".chapter-item");
+      if (chapterBtn) {
+        document.querySelectorAll(".chapter-item").forEach(b => b.classList.remove("active"));
+        chapterBtn.classList.add("active");
+        const ytId = chapterBtn.getAttribute("data-yt-id");
+        document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${ytId}`;
+      }
+    });
+
+    document.getElementById("closeLightboxBtn").addEventListener("click", () => {
+      document.getElementById("lightboxModal").classList.remove("open");
+    });
+
+    document.getElementById("sortDenunciasSelect").addEventListener("change", renderDenunciasWall);
+    document.getElementById("searchDenunciasInput").addEventListener("input", renderDenunciasWall);
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const msg = document.getElementById("contactMessage").value.trim();
+
+      await sendEmailAlertOnly(
+        `✉️ Mensaje de contacto de ${name} — incomodaaunpolitico.mx`,
+        `Nombre: ${name}\nCorreo: ${email}\n\nMensaje:\n${msg}`,
+        email
+      );
+      e.target.reset();
+      showToast("📨 ¡Mensaje enviado a hola@proyectoescolar.mx!");
+    });
+
+    // =========================================================================
+    // 8. NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.visualEditMode) return; // En modo editor permite editar el texto de la pestaña sin cambiarla accidentalmente
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.getAttribute("data-tab")}`).classList.add("active");
+      });
+    });
+
+    const themeBtn = document.getElementById("themeToggleBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      themeBtn.textContent = isDark ? "📓 Modo Libreta" : "🌙 Modo Oscuro";
+    });
+
+    // =========================================================================
+    // 9. ROCA SECRETA EN FOOTER + PANEL ADMIN (FIREBASE AUTH)
+    // =========================================================================
+    const rockSvg = document.getElementById("secretRockSvg");
+    rockSvg.addEventListener("click", () => {
+      rockSvg.classList.toggle("moved");
+    });
+
+    const adminModal = document.getElementById("adminModal");
+    document.getElementById("secretAdminKeyBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+    document.getElementById("adminPanelTriggerBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+    document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
+      adminModal.classList.remove("open");
+    });
+    document.getElementById("quickNewPostBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+    document.getElementById("openAddVideoModalBtn").addEventListener("click", () => {
+      adminModal.classList.add("open");
+    });
+
+    function setAdminUI(isLoggedIn, label = "Admin") {
+      state.isAdmin = isLoggedIn;
+      document.getElementById("adminLoginView").style.display = isLoggedIn ? "none" : "block";
+      document.getElementById("adminDashboardView").style.display = isLoggedIn ? "block" : "none";
+      document.getElementById("adminPanelTriggerBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("visualEditorToggleBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("quickNewPostBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("openAddVideoModalBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("adminUserLabel").textContent = `🔓 Conectado como ${label}`;
+      if (isLoggedIn) renderAdminLists();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setAdminUI(true, user.email);
+        await loadAllData();
+      } else {
+        setAdminUI(false);
+      }
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast("🔓 Sesión de administrador iniciada");
+      } catch (err) {
+        showToast("❌ Correo o contraseña incorrectos en Firebase Auth");
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      setAdminUI(false);
+      setVisualEditorMode(false);
+      adminModal.classList.remove("open");
+    });
+
+    function renderAdminLists() {
+      const pending = state.denuncias.filter(d => d.estadoModeracion === "pendiente");
+      const approved = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
+      document.getElementById("pendingCount").textContent = pending.length;
+
+      const pendingBox = document.getElementById("pendingDenunciasList");
+      pendingBox.innerHTML = pending.length === 0
+        ? `<p style="color:var(--ink-muted);">No hay denuncias pendientes por moderar.</p>`
+        : pending.map(d => `
+          <div class="sketch-box" style="padding:12px;">
+            <strong>${escapeHtml(d.politico)}</strong> ${d.ubicacion ? `(${escapeHtml(d.ubicacion)})` : ""}
+            <p style="margin:4px 0;">${escapeHtml(d.titulo || "")} — ${escapeHtml(d.descripcion || "")}</p>
+            ${(d.fotos || []).length ? `<div class="evidence-gallery">${d.fotos.map(f => `<img src="${f}" data-zoom="${f}" />`).join("")}</div>` : ""}
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <button class="btn btn-sm btn-yellow" data-approve-id="${d.id}" type="button">✅ Aprobar al muro</button>
+              <button class="btn btn-sm btn-red" data-reject-id="${d.id}" type="button">🗑️ Rechazar</button>
+            </div>
+          </div>
+        `).join("");
+
+      const approvedBox = document.getElementById("approvedManageList");
+      approvedBox.innerHTML = approved.map(d => `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px;">
+          <span><strong>${escapeHtml(d.politico)}</strong> (${d.votos || 0} votos)</span>
+          <select data-status-id="${d.id}" style="width:auto; padding:4px 10px;">
+            ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta"].map(st =>
+              `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
+            ).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("adminDashboardView").addEventListener("click", async (e) => {
+      const approveId = e.target.getAttribute("data-approve-id");
+      if (approveId) {
+        await updateDoc(doc(db, "denuncias", approveId), { estadoModeracion: "aprobada" });
+        await loadAllData();
+        showToast("✅ Denuncia aprobada y publicada en el muro");
+      }
+
+      const rejectId = e.target.getAttribute("data-reject-id");
+      if (rejectId) {
+        await deleteDoc(doc(db, "denuncias", rejectId));
+        await loadAllData();
+        showToast("🗑️ Denuncia eliminada");
+      }
+    });
+
+    document.getElementById("adminDashboardView").addEventListener("change", async (e) => {
+      const statusId = e.target.getAttribute("data-status-id");
+      if (statusId) {
+        const newStatus = e.target.value;
+        await updateDoc(doc(db, "denuncias", statusId), { estatusSeguimiento: newStatus });
+        await loadAllData();
+        showToast(`🏷️ Estatus actualizado a: ${newStatus}`);
+      }
+    });
+
+    document.getElementById("newBlogForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const imgFile = document.getElementById("blogImgInput").files[0];
+      let imgBase64 = "";
+      if (imgFile) {
+        imgBase64 = await compressImageStripExif(imgFile, 1080, 0.75);
+      }
+
+      const newPost = {
+        titulo: document.getElementById("blogTitleInput").value.trim(),
+        firma: document.getElementById("blogSignatureSelect").value,
+        cuerpo: document.getElementById("blogBodyInput").value.trim(),
+        link: document.getElementById("blogLinkInput").value.trim(),
+        imagen: imgBase64,
+        votos: 0,
+        reacciones: { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 },
+        createdAt: Date.now()
+      };
+
+      await addDoc(collection(db, "blog"), newPost);
+      e.target.reset();
+      await loadAllData();
+      showToast("✍️ Post publicado en el Muro Editorial");
+    });
+
+    document.getElementById("addDvdVideoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("dvdVideoUrl").value.trim();
+      const ytId = extractYoutubeId(url);
+      if (!ytId) {
+        showToast("⚠️ Pega un enlace válido de YouTube");
+        return;
+      }
+
+      const newVid = {
+        title: document.getElementById("dvdVideoTitle").value.trim(),
+        year: document.getElementById("dvdVideoYear").value,
+        youtubeId: ytId
+      };
+
+      await addDoc(collection(db, "videos"), newVid);
+      e.target.reset();
+      await loadAllData();
+      renderDvdChapters(newVid.year);
+      showToast(`📀 Video agregado al DVD ${newVid.year}`);
+    });
+
+    // =========================================================================
+    // 10. MODO EDITOR TOTAL + STICKERS INTERACTIVOS (AVENTABLES POR VISITANTES)
+    // =========================================================================
+    function setVisualEditorMode(active) {
+      state.visualEditMode = active;
+      document.body.classList.toggle("visual-edit-active", active);
+      document.querySelectorAll("[data-editable-id]").forEach(el => {
+        el.contentEditable = active ? "true" : "false";
+      });
+      if (active) {
+        showToast("🎨 Modo Editor activo: edita textos o crea/mueve stickers");
+      }
+    }
+
+    document.getElementById("visualEditorToggleBtn").addEventListener("click", () => {
+      setVisualEditorMode(!state.visualEditMode);
+    });
+    document.getElementById("modalVisualEditBtn").addEventListener("click", () => {
+      adminModal.classList.remove("open");
+      setVisualEditorMode(true);
+    });
+    document.getElementById("exitEditorModeBtn").addEventListener("click", () => {
+      setVisualEditorMode(false);
+    });
+
+    // Guardar todos los textos editados y stickers en Firestore
+    document.getElementById("saveEditorChangesBtn").addEventListener("click", async () => {
+      const updatedTexts = {};
+      document.querySelectorAll("[data-editable-id]").forEach(el => {
+        const id = el.getAttribute("data-editable-id");
+        updatedTexts[id] = el.innerHTML;
+      });
+      state.designConfig.texts = updatedTexts;
+      await persistDesignConfig();
+      showToast("💾 ¡Textos, banner y stickers guardados en vivo!");
+    });
+
+    // Restaurar textos originales
+    document.getElementById("resetTextsBtn").addEventListener("click", async () => {
+      if (!confirm("¿Restaurar todos los textos fijos a su versión original?")) return;
+      Object.entries(ORIGINAL_TEXTS).forEach(([id, html]) => {
+        const el = document.querySelector(`[data-editable-id="${id}"]`);
+        if (el) el.innerHTML = html;
+      });
+      state.designConfig.texts = {};
+      await persistDesignConfig();
+      showToast("↩️ Textos originales restaurados");
+    });
+
+    // Agregar Sticker de Texto (máximo 12)
+    document.getElementById("addTextStickerBtn").addEventListener("click", async () => {
+      if (state.designConfig.stickersList.length >= MAX_STICKERS) {
+        showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
+        return;
+      }
+      const text = prompt("Texto del nuevo sticker:", "¡OJO AQUÍ!");
+      if (!text || !text.trim()) return;
+
+      const colors = ["#ffe962", "#ffccd5", "#bae6fd", "#bbf7d0", "#ffffff"];
+      const randomBg = colors[Math.floor(Math.random() * colors.length)];
+      const randomRot = Math.floor(Math.random() * 11) - 5;
+
+      state.designConfig.stickersList.push({
+        id: "stk-" + Date.now(),
+        type: "text",
+        text: text.trim().toUpperCase(),
+        bg: randomBg,
+        xPct: 35,
+        yPx: Math.max(120, Math.round(window.scrollY + 180)),
+        rotate: randomRot
+      });
+
+      renderStickers();
+      await persistDesignConfig();
+      showToast("🏷️ Sticker agregado. Arrástralo a donde quieras.");
+    });
+
+    // Agregar Sticker de Imagen (Base64 comprimido < 400px)
+    const stickerImgInput = document.getElementById("stickerImageFileInput");
+    document.getElementById("addImageStickerBtn").addEventListener("click", () => {
+      if (state.designConfig.stickersList.length >= MAX_STICKERS) {
+        showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
+        return;
+      }
+      stickerImgInput.click();
+    });
+
+    stickerImgInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const base64 = await compressImageStripExif(file, 360, 0.72);
+      const randomRot = Math.floor(Math.random() * 9) - 4;
+
+      state.designConfig.stickersList.push({
+        id: "stk-" + Date.now(),
+        type: "image",
+        src: base64,
+        widthPx: 145,
+        xPct: 40,
+        yPx: Math.max(140, Math.round(window.scrollY + 190)),
+        rotate: randomRot
+      });
+
+      e.target.value = "";
+      renderStickers();
+      await persistDesignConfig();
+      showToast("🖼️ Recorte de imagen agregado. Arrástralo o ajústale el tamaño.");
+    });
+
+    // Renderizar stickers interactivos (visitantes pueden aventarlos; admins guardan posición)
+    function renderStickers() {
+      const layer = document.getElementById("stickersLayer");
+      const list = state.designConfig.stickersList || [];
+      document.getElementById("stickerCounterLabel").textContent = list.length;
+
+      layer.innerHTML = list.map(stk => {
+        const inner = stk.type === "image"
+          ? `<div class="sticker-img-cutout" style="width:${stk.widthPx || 140}px;"><img src="${stk.src}" alt="Sticker" /></div>`
+          : `<div class="sticker-text-pill" style="background:${stk.bg || "#ffe962"};">${escapeHtml(stk.text)}</div>`;
+
+        const adminTools = stk.type === "image"
+          ? `<div class="sticker-admin-tools">
+               <button type="button" class="sticker-tool-btn" data-stk-resize="-25" data-stk-id="${stk.id}" title="Achicar">➖</button>
+               <button type="button" class="sticker-tool-btn" data-stk-resize="25" data-stk-id="${stk.id}" title="Agrandar">➕</button>
+               <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
+             </div>`
+          : `<div class="sticker-admin-tools">
+               <button type="button" class="sticker-tool-btn" data-stk-edit="${stk.id}" title="Editar texto">✏️</button>
+               <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
+             </div>`;
+
+        return `
+          <div class="notebook-sticker"
+               data-sticker-id="${stk.id}"
+               style="left:${stk.xPct}%; top:${stk.yPx}px; transform:rotate(${stk.rotate || 0}deg);"
+               title="Arrástrame o aviéntame si tapo algo">
+            ${adminTools}
+            ${inner}
+          </div>
+        `;
+      }).join("");
+
+      bindStickerPhysicsAndDrag();
+    }
+
+    // Acciones de edición/eliminación sobre cada sticker
+    document.getElementById("stickersLayer").addEventListener("click", async (e) => {
+      const delId = e.target.getAttribute("data-stk-del");
+      if (delId) {
+        state.designConfig.stickersList = state.designConfig.stickersList.filter(s => s.id !== delId);
+        renderStickers();
+        await persistDesignConfig();
+        showToast("🗑️ Sticker eliminado");
+        return;
+      }
+
+      const editId = e.target.getAttribute("data-stk-edit");
+      if (editId) {
+        const stk = state.designConfig.stickersList.find(s => s.id === editId);
+        if (stk) {
+          const nuevo = prompt("Editar texto del sticker:", stk.text);
+          if (nuevo && nuevo.trim()) {
+            stk.text = nuevo.trim().toUpperCase();
+            renderStickers();
+            await persistDesignConfig();
+          }
+        }
+        return;
+      }
+
+      const resizeDelta = e.target.getAttribute("data-stk-resize");
+      if (resizeDelta) {
+        const stkId = e.target.getAttribute("data-stk-id");
+        const stk = state.designConfig.stickersList.find(s => s.id === stkId);
+        if (stk) {
+          stk.widthPx = Math.min(280, Math.max(70, (stk.widthPx || 140) + Number(resizeDelta)));
+          renderStickers();
+          await persistDesignConfig();
+        }
+      }
+    });
+
+    // Arrastre con inercia ("aventar" el sticker si tapa un texto)
+    function bindStickerPhysicsAndDrag() {
+      const canvas = document.getElementById("notebookCanvas");
+
+      document.querySelectorAll(".notebook-sticker").forEach(el => {
+        let isDragging = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        let vx = 0, vy = 0, lastX = 0, lastY = 0;
+
+        const onPointerDown = (e) => {
+          if (e.target.closest(".sticker-admin-tools")) return;
+          isDragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          origLeft = el.offsetLeft;
+          origTop = el.offsetTop;
+          vx = 0;
+          vy = 0;
+          el.setPointerCapture(e.pointerId);
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDragging) return;
+          vx = e.clientX - lastX;
+          vy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          const newLeft = origLeft + (e.clientX - startX);
+          const newTop = origTop + (e.clientY - startY);
+          el.style.left = `${newLeft}px`;
+          el.style.top = `${newTop}px`;
+        };
+
+        const onPointerUp = async (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          el.releasePointerCapture(e.pointerId);
+
+          // Efecto de aventar con inercia suave si el usuario lo deslizó rápido
+          let finalLeft = el.offsetLeft + vx * 5;
+          let finalTop = el.offsetTop + vy * 5;
+
+          const maxLeft = Math.max(0, canvas.clientWidth - el.offsetWidth);
+          const maxTop = Math.max(0, canvas.scrollHeight - el.offsetHeight);
+          finalLeft = Math.min(maxLeft, Math.max(0, finalLeft));
+          finalTop = Math.min(maxTop, Math.max(0, finalTop));
+
+          el.style.transition = "left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+          el.style.left = `${finalLeft}px`;
+          el.style.top = `${finalTop}px`;
+          setTimeout(() => { el.style.transition = ""; }, 300);
+
+          // Solo si el admin está en Modo Editor se guarda en Firebase como posición oficial
+          if (state.visualEditMode) {
+            const id = el.getAttribute("data-sticker-id");
+            const stk = state.designConfig.stickersList.find(s => s.id === id);
+            if (stk) {
+              stk.xPct = Number(((finalLeft / canvas.clientWidth) * 100).toFixed(2));
+              stk.yPx = Math.round(finalTop);
+              await persistDesignConfig();
+            }
+          }
+        };
+
+        el.addEventListener("pointerdown", onPointerDown);
+        el.addEventListener("pointermove", onPointerMove);
+        el.addEventListener("pointerup", onPointerUp);
+      });
+    }
+
+    // Drag & Drop de imagen sobre el banner principal
+    const bannerDropzone = document.getElementById("bannerDropzone");
+    const bannerFileInput = document.getElementById("bannerFileInput");
+
+    bannerDropzone.addEventListener("click", () => bannerFileInput.click());
+    bannerDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      bannerDropzone.style.background = "rgba(57, 255, 20, 0.2)";
+    });
+    bannerDropzone.addEventListener("dragleave", () => {
+      bannerDropzone.style.background = "rgba(217, 30, 42, 0.08)";
+    });
+    bannerDropzone.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) {
+        await updateBannerImage(file);
+      }
+    });
+    bannerFileInput.addEventListener("change", async (e) => {
+      if (e.target.files[0]) await updateBannerImage(e.target.files[0]);
+    });
+
+    async function updateBannerImage(file) {
+      const base64 = await compressImageStripExif(file, 1200, 0.78);
+      state.designConfig.bannerImg = base64;
+      applyDesignConfig();
+      await persistDesignConfig();
+      showToast("🖼️ Banner actualizado en vivo");
+    }
+
+    function applyDesignConfig() {
+      const bannerImg = document.getElementById("customBannerImg");
+      if (state.designConfig.bannerImg) {
+        bannerImg.src = state.designConfig.bannerImg;
+        bannerImg.style.display = "block";
+      }
+
+      // Aplicar textos personalizados guardados
+      const texts = state.designConfig.texts || {};
+      Object.entries(texts).forEach(([id, html]) => {
+        const el = document.querySelector(`[data-editable-id="${id}"]`);
+        if (el) el.innerHTML = html;
+      });
+
+      renderStickers();
+    }
+
+    async function persistDesignConfig() {
+      await setDoc(doc(db, "config", "diseno"), state.designConfig, { merge: true });
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
