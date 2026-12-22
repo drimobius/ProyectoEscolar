@@ -779,10 +779,22 @@
     }
 
     /* ===================================================================== */
-    /* STICKERS INTERACTIVOS (LOS VISITANTES LOS PUEDEN AVENTAR / MOVER)     */
+    /* STICKERS INTERACTIVOS (CAPA GLOBAL CON MÁRGENES EXTERIORES)           */
     /* ===================================================================== */
+    #stickersLayer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 35;
+    }
+
     .notebook-sticker {
       position: absolute;
+      pointer-events: auto;
       z-index: 35;
       cursor: grab;
       user-select: none;
@@ -1068,15 +1080,15 @@
 </head>
 <body>
 
-  <div class="container" id="notebookCanvas">
-    <!-- Capa donde se renderizan todos los stickers interactivos -->
-    <div id="stickersLayer"></div>
+  <!-- Capa global de stickers (permite colocarlos en los márgenes exteriores en escritorio) -->
+  <div id="stickersLayer"></div>
 
+  <div class="container" id="notebookCanvas">
     <!-- BARRA FLOTANTE DEL MODO EDITOR VISUAL -->
     <div id="editorFloatingBar" class="editor-floating-bar">
       <div>
         <strong>🎨 MODO EDITOR ACTIVO</strong>
-        <small style="display:block; color:#a8a8b3;">Haz clic en cualquier texto para editarlo o mueve/crea stickers (<span id="stickerCounterLabel">0</span>/12).</small>
+        <small style="display:block; color:#a8a8b3;">Haz clic en cualquier texto para editarlo o mueve/crea stickers hacia los márgenes (<span id="stickerCounterLabel">0</span>/12).</small>
       </div>
       <div class="editor-bar-actions">
         <button id="addTextStickerBtn" class="btn btn-sm btn-yellow" type="button">➕ Sticker Texto</button>
@@ -1520,8 +1532,8 @@
     ];
 
     const DEFAULT_STICKERS = [
-      { id: "stk-1", type: "text", text: "¡SIN CENSURA!", bg: "#ffe962", xPct: 72, yPx: 118, rotate: 4 },
-      { id: "stk-2", type: "text", text: "CUADERNO CIUDADANO", bg: "#ffccd5", xPct: 68, yPx: 270, rotate: -5 }
+      { id: "stk-1", type: "text", text: "¡SIN CENSURA!", bg: "#ffe962", offsetX: 590, yPx: 140, rotate: 4 },
+      { id: "stk-2", type: "text", text: "CUADERNO CIUDADANO", bg: "#ffccd5", offsetX: -740, yPx: 260, rotate: -5 }
     ];
 
     // Guardar copia de textos originales para el botón "Restaurar textos"
@@ -1935,7 +1947,6 @@
         document.getElementById("lightboxModal").classList.add("open");
       }
 
-      // Evitar cambiar DVD si estamos editando texto en Modo Editor
       const dvdCase = e.target.closest(".dvd-case");
       if (dvdCase && !state.visualEditMode) {
         const year = dvdCase.getAttribute("data-year");
@@ -1979,7 +1990,7 @@
     // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (state.visualEditMode) return; // En modo editor permite editar el texto de la pestaña sin cambiarla accidentalmente
+        if (state.visualEditMode) return;
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
@@ -2167,7 +2178,7 @@
     });
 
     // =========================================================================
-    // 10. MODO EDITOR TOTAL + STICKERS INTERACTIVOS (AVENTABLES POR VISITANTES)
+    // 10. MODO EDITOR TOTAL + STICKERS CON MÁRGENES EXTERIORES EN ESCRITORIO
     // =========================================================================
     function setVisualEditorMode(active) {
       state.visualEditMode = active;
@@ -2176,7 +2187,7 @@
         el.contentEditable = active ? "true" : "false";
       });
       if (active) {
-        showToast("🎨 Modo Editor activo: edita textos o crea/mueve stickers");
+        showToast("🎨 Modo Editor activo: edita textos o mueve/crea stickers hacia los márgenes");
       }
     }
 
@@ -2215,7 +2226,7 @@
       showToast("↩️ Textos originales restaurados");
     });
 
-    // Agregar Sticker de Texto (máximo 12)
+    // Agregar Sticker de Texto (máximo 12) - aparece en el margen derecho por defecto
     document.getElementById("addTextStickerBtn").addEventListener("click", async () => {
       if (state.designConfig.stickersList.length >= MAX_STICKERS) {
         showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
@@ -2233,14 +2244,14 @@
         type: "text",
         text: text.trim().toUpperCase(),
         bg: randomBg,
-        xPct: 35,
+        offsetX: window.innerWidth > 1250 ? 580 : 40,
         yPx: Math.max(120, Math.round(window.scrollY + 180)),
         rotate: randomRot
       });
 
       renderStickers();
       await persistDesignConfig();
-      showToast("🏷️ Sticker agregado. Arrástralo a donde quieras.");
+      showToast("🏷️ Sticker agregado. Arrástralo a los márgenes o donde quieras.");
     });
 
     // Agregar Sticker de Imagen (Base64 comprimido < 400px)
@@ -2264,7 +2275,7 @@
         type: "image",
         src: base64,
         widthPx: 145,
-        xPct: 40,
+        offsetX: window.innerWidth > 1250 ? -720 : -60,
         yPx: Math.max(140, Math.round(window.scrollY + 190)),
         rotate: randomRot
       });
@@ -2272,10 +2283,21 @@
       e.target.value = "";
       renderStickers();
       await persistDesignConfig();
-      showToast("🖼️ Recorte de imagen agregado. Arrástralo o ajústale el tamaño.");
+      showToast("🖼️ Recorte agregado. Arrástralo a los márgenes o ajústale el tamaño.");
     });
 
-    // Renderizar stickers interactivos (visitantes pueden aventarlos; admins guardan posición)
+    // Calcula la posición X en pantalla (permite márgenes exteriores en escritorio y contiene en móvil)
+    function computeStickerLeftPx(stk, elWidth = 160) {
+      const halfScreen = window.innerWidth / 2;
+      const rawOffset = typeof stk.offsetX === "number"
+        ? stk.offsetX
+        : ((Number(stk.xPct || 70) - 50) / 100) * Math.min(window.innerWidth, 1120);
+
+      let leftPx = halfScreen + rawOffset;
+      const maxLeft = Math.max(8, window.innerWidth - elWidth - 12);
+      return Math.min(maxLeft, Math.max(8, leftPx));
+    }
+
     function renderStickers() {
       const layer = document.getElementById("stickersLayer");
       const list = state.designConfig.stickersList || [];
@@ -2297,10 +2319,12 @@
                <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
              </div>`;
 
+        const initialLeft = computeStickerLeftPx(stk, stk.widthPx || 170);
+
         return `
           <div class="notebook-sticker"
                data-sticker-id="${stk.id}"
-               style="left:${stk.xPct}%; top:${stk.yPx}px; transform:rotate(${stk.rotate || 0}deg);"
+               style="left:${initialLeft}px; top:${stk.yPx}px; transform:rotate(${stk.rotate || 0}deg);"
                title="Arrástrame o aviéntame si tapo algo">
             ${adminTools}
             ${inner}
@@ -2308,8 +2332,27 @@
         `;
       }).join("");
 
+      document.querySelectorAll(".notebook-sticker").forEach(el => {
+        const id = el.getAttribute("data-sticker-id");
+        const stk = list.find(s => s.id === id);
+        if (stk) {
+          el.style.left = `${computeStickerLeftPx(stk, el.offsetWidth)}px`;
+        }
+      });
+
       bindStickerPhysicsAndDrag();
     }
+
+    window.addEventListener("resize", () => {
+      const list = state.designConfig.stickersList || [];
+      document.querySelectorAll(".notebook-sticker").forEach(el => {
+        const id = el.getAttribute("data-sticker-id");
+        const stk = list.find(s => s.id === id);
+        if (stk) {
+          el.style.left = `${computeStickerLeftPx(stk, el.offsetWidth)}px`;
+        }
+      });
+    });
 
     // Acciones de edición/eliminación sobre cada sticker
     document.getElementById("stickersLayer").addEventListener("click", async (e) => {
@@ -2350,8 +2393,6 @@
 
     // Arrastre con inercia ("aventar" el sticker si tapa un texto)
     function bindStickerPhysicsAndDrag() {
-      const canvas = document.getElementById("notebookCanvas");
-
       document.querySelectorAll(".notebook-sticker").forEach(el => {
         let isDragging = false;
         let startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -2389,27 +2430,26 @@
           isDragging = false;
           el.releasePointerCapture(e.pointerId);
 
-          // Efecto de aventar con inercia suave si el usuario lo deslizó rápido
           let finalLeft = el.offsetLeft + vx * 5;
           let finalTop = el.offsetTop + vy * 5;
 
-          const maxLeft = Math.max(0, canvas.clientWidth - el.offsetWidth);
-          const maxTop = Math.max(0, canvas.scrollHeight - el.offsetHeight);
-          finalLeft = Math.min(maxLeft, Math.max(0, finalLeft));
-          finalTop = Math.min(maxTop, Math.max(0, finalTop));
+          const maxLeft = Math.max(8, window.innerWidth - el.offsetWidth - 12);
+          const maxTop = Math.max(8, document.documentElement.scrollHeight - el.offsetHeight - 12);
+          finalLeft = Math.min(maxLeft, Math.max(8, finalLeft));
+          finalTop = Math.min(maxTop, Math.max(8, finalTop));
 
           el.style.transition = "left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
           el.style.left = `${finalLeft}px`;
           el.style.top = `${finalTop}px`;
           setTimeout(() => { el.style.transition = ""; }, 300);
 
-          // Solo si el admin está en Modo Editor se guarda en Firebase como posición oficial
           if (state.visualEditMode) {
             const id = el.getAttribute("data-sticker-id");
             const stk = state.designConfig.stickersList.find(s => s.id === id);
             if (stk) {
-              stk.xPct = Number(((finalLeft / canvas.clientWidth) * 100).toFixed(2));
+              stk.offsetX = Math.round(finalLeft - window.innerWidth / 2);
               stk.yPx = Math.round(finalTop);
+              delete stk.xPct;
               await persistDesignConfig();
             }
           }
@@ -2459,7 +2499,6 @@
         bannerImg.style.display = "block";
       }
 
-      // Aplicar textos personalizados guardados
       const texts = state.designConfig.texts || {};
       Object.entries(texts).forEach(([id, html]) => {
         const el = document.querySelector(`[data-editable-id="${id}"]`);
