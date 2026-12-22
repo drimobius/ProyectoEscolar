@@ -779,16 +779,16 @@
     }
 
     /* ===================================================================== */
-    /* STICKERS INTERACTIVOS (CAPA GLOBAL CON MÁRGENES EXTERIORES)           */
+    /* STICKERS INTERACTIVOS (CAPA GLOBAL SIN RECORTE DE ALTURA)             */
     /* ===================================================================== */
     #stickersLayer {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100vh;
       pointer-events: none;
-      overflow: hidden;
+      overflow-x: clip;
       z-index: 35;
     }
 
@@ -1630,37 +1630,58 @@
     }
 
     // =========================================================================
-    // 4. CARGA DESDE CLOUD FIRESTORE
+    // 4. CARGA DESDE CLOUD FIRESTORE (AISLADA PARA QUE NADA BLOQUEE LOS STICKERS)
     // =========================================================================
     async function loadAllData() {
+      // 1. Pintar inmediatamente los stickers por defecto mientras responde Firebase
+      applyDesignConfig();
+
+      // 2. Cargar diseño y stickers de forma independiente
       try {
-        const denSnap = await getDocs(collection(db, "denuncias"));
-        state.denuncias = denSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        const blogSnap = await getDocs(collection(db, "blog"));
-        state.blog = blogSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        const vidSnap = await getDocs(collection(db, "videos"));
-        const remoteVideos = vidSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        state.videos = [...DEFAULT_VIDEOS, ...remoteVideos];
-
         const designSnap = await getDoc(doc(db, "config", "diseno"));
         if (designSnap.exists()) {
           const data = designSnap.data();
           state.designConfig = {
             bannerImg: data.bannerImg || "",
             texts: data.texts || {},
-            stickersList: Array.isArray(data.stickersList) ? data.stickersList : [...DEFAULT_STICKERS]
+            stickersList: Array.isArray(data.stickersList) && data.stickersList.length > 0
+              ? data.stickersList
+              : [...DEFAULT_STICKERS]
           };
+          applyDesignConfig();
         }
       } catch (err) {
-        console.error("Error leyendo Firestore:", err);
+        console.warn("No se pudo leer config/diseno (revisa reglas de Firestore):", err);
       }
 
-      applyDesignConfig();
+      // 3. Cargar denuncias, blog y videos sin que uno bloquee al otro
+      try {
+        const denSnap = await getDocs(collection(db, "denuncias"));
+        state.denuncias = denSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.warn("Error leyendo denuncias:", err);
+      }
+
+      try {
+        const blogSnap = await getDocs(collection(db, "blog"));
+        state.blog = blogSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.warn("Error leyendo blog:", err);
+      }
+
+      try {
+        const vidSnap = await getDocs(collection(db, "videos"));
+        const remoteVideos = vidSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        state.videos = [...DEFAULT_VIDEOS, ...remoteVideos];
+      } catch (err) {
+        console.warn("Error leyendo videos:", err);
+      }
+
       renderDenunciasWall();
       renderBlogFeed();
       renderDvdChapters(state.selectedDvdYear);
+      // Recalibrar posición de stickers después de que el contenido dinámico haya expandido la página
+      renderStickers();
       if (state.isAdmin) renderAdminLists();
     }
 
@@ -2226,7 +2247,7 @@
       showToast("↩️ Textos originales restaurados");
     });
 
-    // Agregar Sticker de Texto (máximo 12) - aparece en el margen derecho por defecto
+    // Agregar Sticker de Texto (máximo 12)
     document.getElementById("addTextStickerBtn").addEventListener("click", async () => {
       if (state.designConfig.stickersList.length >= MAX_STICKERS) {
         showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
