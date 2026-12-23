@@ -1357,7 +1357,7 @@
   <!-- ===================================================================== -->
   <footer class="notebook-footer">
     <div>
-      <strong data-editable-id="footer-title">Proyecto Escolar • incomodaaunpolitico.mx</strong>
+      <strong data-editable-id="footer-title">Proyecto Escolar • incomodaaunpolitico.com</strong>
       <p style="margin:2px 0 0; font-size:15px; color:var(--ink-muted);" data-editable-id="footer-note">Tip: si algún sticker te tapa un texto en el cuaderno, agárralo y aviéntalo a un lado.</p>
     </div>
 
@@ -1383,7 +1383,7 @@
 
       <!-- Vista de Login -->
       <div id="adminLoginView">
-        <p>Acceso exclusivo para moderadores de <strong>incomodaaunpolitico.mx</strong>.</p>
+        <p>Acceso exclusivo para moderadores de <strong>incomodaaunpolitico.com</strong>.</p>
         <form id="adminLoginForm">
           <div class="form-group">
             <label for="adminEmail">Correo de administrador</label>
@@ -1500,7 +1500,7 @@
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
     // =========================================================================
-    // 1. CONFIGURACIÓN REAL DE FIREBASE Y WEBHOOK (WEB3FORMS)
+    // 1. CONFIGURACIÓN DE FIREBASE Y WEBHOOK
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAVFI-sE5S3Yi9u1Ntzl8neTof8SaXtfCU",
@@ -1536,12 +1536,12 @@
       { id: "stk-2", type: "text", text: "CUADERNO CIUDADANO", bg: "#ffccd5", offsetX: -740, yPx: 260, rotate: -5 }
     ];
 
-    // Guardar copia de textos originales para el botón "Restaurar textos"
     const ORIGINAL_TEXTS = {};
     document.querySelectorAll("[data-editable-id]").forEach(el => {
       ORIGINAL_TEXTS[el.getAttribute("data-editable-id")] = el.innerHTML;
     });
 
+    // Iniciamos stickersList vacío para que NO parpadeen los por defecto antes de leer Firestore
     let state = {
       denuncias: [],
       blog: [],
@@ -1553,7 +1553,7 @@
       designConfig: {
         bannerImg: "",
         texts: {},
-        stickersList: [...DEFAULT_STICKERS]
+        stickersList: []
       }
     };
 
@@ -1612,7 +1612,7 @@
             access_key: WEB3FORMS_ACCESS_KEY,
             subject,
             from_name: "Incomoda a un Político Web",
-            email: replyTo || "notificaciones@incomodaaunpolitico.mx",
+            email: replyTo || "notificaciones@incomodaaunpolitico.com",
             message: messageText
           })
         });
@@ -1630,13 +1630,10 @@
     }
 
     // =========================================================================
-    // 4. CARGA DESDE CLOUD FIRESTORE (AISLADA PARA QUE NADA BLOQUEE LOS STICKERS)
+    // 4. CARGA DESDE CLOUD FIRESTORE (SIN PARPADEO DE STICKERS POR DEFECTO)
     // =========================================================================
     async function loadAllData() {
-      // 1. Pintar inmediatamente los stickers por defecto mientras responde Firebase
-      applyDesignConfig();
-
-      // 2. Cargar diseño y stickers de forma independiente
+      // 1. Cargar diseño y stickers PRIMERO desde Firestore
       try {
         const designSnap = await getDoc(doc(db, "config", "diseno"));
         if (designSnap.exists()) {
@@ -1644,17 +1641,20 @@
           state.designConfig = {
             bannerImg: data.bannerImg || "",
             texts: data.texts || {},
-            stickersList: Array.isArray(data.stickersList) && data.stickersList.length > 0
-              ? data.stickersList
-              : [...DEFAULT_STICKERS]
+            stickersList: Array.isArray(data.stickersList) ? data.stickersList : [...DEFAULT_STICKERS]
           };
-          applyDesignConfig();
+        } else {
+          state.designConfig.stickersList = [...DEFAULT_STICKERS];
         }
       } catch (err) {
-        console.warn("No se pudo leer config/diseno (revisa reglas de Firestore):", err);
+        console.warn("No se pudo leer config/diseno:", err);
+        state.designConfig.stickersList = [...DEFAULT_STICKERS];
       }
 
-      // 3. Cargar denuncias, blog y videos sin que uno bloquee al otro
+      // Pintar diseño real guardado inmediatamente
+      applyDesignConfig();
+
+      // 2. Cargar denuncias, blog y videos de forma aislada
       try {
         const denSnap = await getDocs(collection(db, "denuncias"));
         state.denuncias = denSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1680,8 +1680,7 @@
       renderDenunciasWall();
       renderBlogFeed();
       renderDvdChapters(state.selectedDvdYear);
-      // Recalibrar posición de stickers después de que el contenido dinámico haya expandido la página
-      renderStickers();
+      repositionAllStickers();
       if (state.isAdmin) renderAdminLists();
     }
 
@@ -1819,7 +1818,7 @@
     }
 
     // =========================================================================
-    // 6. ENVÍO DE DENUNCIA (BASE64 SIN EXIF + FIRESTORE + ALERTA WEBHOOK)
+    // 6. ENVÍO DE DENUNCIA
     // =========================================================================
     document.getElementById("fotosInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files).slice(0, 3);
@@ -1881,8 +1880,8 @@
         });
 
         await sendEmailAlertOnly(
-          "🚨 Nueva denuncia pendiente en incomodaaunpolitico.mx",
-          "Hola equipo de Proyecto Escolar:\n\nSe recibió una nueva denuncia ciudadana en el buzón y está esperando revisión en el panel de administración de incomodaaunpolitico.mx.\n\n(Por seguridad y privacidad, el texto y las imágenes permanecen únicamente dentro de la base de datos moderada)."
+          "🚨 Nueva denuncia pendiente en incomodaaunpolitico.com",
+          "Hola equipo de Proyecto Escolar:\n\nSe recibió una nueva denuncia ciudadana en el buzón y está esperando revisión en el panel de administración."
         );
 
         e.target.reset();
@@ -1998,7 +1997,7 @@
       const msg = document.getElementById("contactMessage").value.trim();
 
       await sendEmailAlertOnly(
-        `✉️ Mensaje de contacto de ${name} — incomodaaunpolitico.mx`,
+        `✉️ Mensaje de contacto de ${name} — incomodaaunpolitico.com`,
         `Nombre: ${name}\nCorreo: ${email}\n\nMensaje:\n${msg}`,
         email
       );
@@ -2016,6 +2015,7 @@
         document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(`tab-${btn.getAttribute("data-tab")}`).classList.add("active");
+        repositionAllStickers();
       });
     });
 
@@ -2066,7 +2066,7 @@
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         setAdminUI(true, user.email);
-        await loadAllData();
+        renderAdminLists();
       } else {
         setAdminUI(false);
       }
@@ -2199,7 +2199,7 @@
     });
 
     // =========================================================================
-    // 10. MODO EDITOR TOTAL + STICKERS CON MÁRGENES EXTERIORES EN ESCRITORIO
+    // 10. MODO EDITOR TOTAL + STICKERS CON COMPRESIÓN Y RECALIBRADO EN ONLOAD
     // =========================================================================
     function setVisualEditorMode(active) {
       state.visualEditMode = active;
@@ -2223,7 +2223,6 @@
       setVisualEditorMode(false);
     });
 
-    // Guardar todos los textos editados y stickers en Firestore
     document.getElementById("saveEditorChangesBtn").addEventListener("click", async () => {
       const updatedTexts = {};
       document.querySelectorAll("[data-editable-id]").forEach(el => {
@@ -2231,11 +2230,10 @@
         updatedTexts[id] = el.innerHTML;
       });
       state.designConfig.texts = updatedTexts;
-      await persistDesignConfig();
-      showToast("💾 ¡Textos, banner y stickers guardados en vivo!");
+      const ok = await persistDesignConfig();
+      if (ok) showToast("💾 ¡Textos, banner y stickers guardados en vivo!");
     });
 
-    // Restaurar textos originales
     document.getElementById("resetTextsBtn").addEventListener("click", async () => {
       if (!confirm("¿Restaurar todos los textos fijos a su versión original?")) return;
       Object.entries(ORIGINAL_TEXTS).forEach(([id, html]) => {
@@ -2247,7 +2245,6 @@
       showToast("↩️ Textos originales restaurados");
     });
 
-    // Agregar Sticker de Texto (máximo 12)
     document.getElementById("addTextStickerBtn").addEventListener("click", async () => {
       if (state.designConfig.stickersList.length >= MAX_STICKERS) {
         showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
@@ -2271,11 +2268,10 @@
       });
 
       renderStickers();
-      await persistDesignConfig();
-      showToast("🏷️ Sticker agregado. Arrástralo a los márgenes o donde quieras.");
+      const ok = await persistDesignConfig();
+      if (ok) showToast("🏷️ Sticker agregado. Arrástralo a los márgenes o donde quieras.");
     });
 
-    // Agregar Sticker de Imagen (Base64 comprimido < 400px)
     const stickerImgInput = document.getElementById("stickerImageFileInput");
     document.getElementById("addImageStickerBtn").addEventListener("click", () => {
       if (state.designConfig.stickersList.length >= MAX_STICKERS) {
@@ -2288,7 +2284,8 @@
     stickerImgInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const base64 = await compressImageStripExif(file, 360, 0.72);
+      // Compresión compacta (260px, calidad 0.65) para que 12 stickers quepan sin rebasar el límite de 1 MB de Firestore
+      const base64 = await compressImageStripExif(file, 260, 0.65);
       const randomRot = Math.floor(Math.random() * 9) - 4;
 
       state.designConfig.stickersList.push({
@@ -2303,11 +2300,10 @@
 
       e.target.value = "";
       renderStickers();
-      await persistDesignConfig();
-      showToast("🖼️ Recorte agregado. Arrástralo a los márgenes o ajústale el tamaño.");
+      const ok = await persistDesignConfig();
+      if (ok) showToast("🖼️ Recorte agregado. Arrástralo a los márgenes o ajústale el tamaño.");
     });
 
-    // Calcula la posición X en pantalla (permite márgenes exteriores en escritorio y contiene en móvil)
     function computeStickerLeftPx(stk, elWidth = 160) {
       const halfScreen = window.innerWidth / 2;
       const rawOffset = typeof stk.offsetX === "number"
@@ -2317,6 +2313,18 @@
       let leftPx = halfScreen + rawOffset;
       const maxLeft = Math.max(8, window.innerWidth - elWidth - 12);
       return Math.min(maxLeft, Math.max(8, leftPx));
+    }
+
+    function repositionAllStickers() {
+      const list = state.designConfig.stickersList || [];
+      document.querySelectorAll(".notebook-sticker").forEach(el => {
+        const id = el.getAttribute("data-sticker-id");
+        const stk = list.find(s => s.id === id);
+        if (stk) {
+          const w = el.offsetWidth || stk.widthPx || 160;
+          el.style.left = `${computeStickerLeftPx(stk, w)}px`;
+        }
+      });
     }
 
     function renderStickers() {
@@ -2353,29 +2361,21 @@
         `;
       }).join("");
 
-      document.querySelectorAll(".notebook-sticker").forEach(el => {
-        const id = el.getAttribute("data-sticker-id");
-        const stk = list.find(s => s.id === id);
-        if (stk) {
-          el.style.left = `${computeStickerLeftPx(stk, el.offsetWidth)}px`;
+      // Recalibrar posición exacta cuando cada imagen termine de decodificarse
+      layer.querySelectorAll("img").forEach(img => {
+        if (img.complete) {
+          repositionAllStickers();
+        } else {
+          img.addEventListener("load", repositionAllStickers);
         }
       });
 
+      repositionAllStickers();
       bindStickerPhysicsAndDrag();
     }
 
-    window.addEventListener("resize", () => {
-      const list = state.designConfig.stickersList || [];
-      document.querySelectorAll(".notebook-sticker").forEach(el => {
-        const id = el.getAttribute("data-sticker-id");
-        const stk = list.find(s => s.id === id);
-        if (stk) {
-          el.style.left = `${computeStickerLeftPx(stk, el.offsetWidth)}px`;
-        }
-      });
-    });
+    window.addEventListener("resize", repositionAllStickers);
 
-    // Acciones de edición/eliminación sobre cada sticker
     document.getElementById("stickersLayer").addEventListener("click", async (e) => {
       const delId = e.target.getAttribute("data-stk-del");
       if (delId) {
@@ -2412,7 +2412,6 @@
       }
     });
 
-    // Arrastre con inercia ("aventar" el sticker si tapa un texto)
     function bindStickerPhysicsAndDrag() {
       document.querySelectorAll(".notebook-sticker").forEach(el => {
         let isDragging = false;
@@ -2482,7 +2481,6 @@
       });
     }
 
-    // Drag & Drop de imagen sobre el banner principal
     const bannerDropzone = document.getElementById("bannerDropzone");
     const bannerFileInput = document.getElementById("bannerFileInput");
 
@@ -2506,7 +2504,7 @@
     });
 
     async function updateBannerImage(file) {
-      const base64 = await compressImageStripExif(file, 1200, 0.78);
+      const base64 = await compressImageStripExif(file, 960, 0.72);
       state.designConfig.bannerImg = base64;
       applyDesignConfig();
       await persistDesignConfig();
@@ -2530,7 +2528,14 @@
     }
 
     async function persistDesignConfig() {
-      await setDoc(doc(db, "config", "diseno"), state.designConfig, { merge: true });
+      try {
+        await setDoc(doc(db, "config", "diseno"), state.designConfig, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando config/diseno:", err);
+        showToast("⚠️ No se pudo guardar en Firestore (posible límite de tamaño de imágenes o permisos).");
+        return false;
+      }
     }
 
     loadAllData();
