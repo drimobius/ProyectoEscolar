@@ -1565,6 +1565,7 @@
 
     const WEB3FORMS_ACCESS_KEY = "ed61a08f-778d-4238-a5b6-b0f53ea52d6c";
     const MAX_STICKERS = 12;
+    const MAX_DENUNCIA_TOTAL_PHOTO_BYTES = 780 * 1024; // ~780 KB total para dejar margen bajo 1 MiB de Firestore
 
     const DEFAULT_LOGO_SVG_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" width="320" height="185">
@@ -1624,14 +1625,14 @@
     document.getElementById("siteLogoImg").src = DEFAULT_LOGO_SVG_DATA_URI;
 
     // =========================================================================
-    // 3. UTILIDADES
+    // 3. UTILIDADES Y COMPRESIÓN ADAPTATIVA ANTI-LÍMITE FIRESTORE (1 MiB)
     // =========================================================================
-    function showToast(msg) {
+    function showToast(msg, durationMs = 4200) {
       const box = document.getElementById("toastBox");
       box.textContent = msg;
       box.style.display = "block";
       clearTimeout(box._timer);
-      box._timer = setTimeout(() => { box.style.display = "none"; }, 3600);
+      box._timer = setTimeout(() => { box.style.display = "none"; }, durationMs);
     }
 
     function compressImageStripExif(file, maxWidth = 960, quality = 0.7, keepTransparency = false) {
@@ -1652,7 +1653,7 @@
             const ctx = canvas.getContext("2d");
             ctx.clearRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
-            const mimeType = keepTransparency ? "image/png" : "image/webp";
+            const mimeType = keepTransparency ? "image/png" : "image/jpeg";
             const base64 = keepTransparency ? canvas.toDataURL(mimeType) : canvas.toDataURL(mimeType, quality);
             resolve(base64);
           };
@@ -1662,6 +1663,37 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    async function compressPhotoToByteBudget(file, maxBytesPerPhoto) {
+      const attempts = [
+        { maxWidth: 820, quality: 0.65 },
+        { maxWidth: 680, quality: 0.52 },
+        { maxWidth: 560, quality: 0.44 },
+        { maxWidth: 460, quality: 0.36 },
+        { maxWidth: 380, quality: 0.30 }
+      ];
+
+      let lastResult = "";
+      for (const step of attempts) {
+        lastResult = await compressImageStripExif(file, step.maxWidth, step.quality, false);
+        if (lastResult.length <= maxBytesPerPhoto) {
+          return lastResult;
+        }
+      }
+      return lastResult;
+    }
+
+    async function prepareDenunciaPhotosUnderBudget(files) {
+      const count = files.length;
+      if (count === 0) return [];
+      const perPhotoBudget = Math.floor(MAX_DENUNCIA_TOTAL_PHOTO_BYTES / count);
+      const compressedList = [];
+      for (const file of files) {
+        const b64 = await compressPhotoToByteBudget(file, perPhotoBudget);
+        compressedList.push(b64);
+      }
+      return compressedList;
     }
 
     function extractYoutubeId(url) {
@@ -1790,7 +1822,7 @@
       document.getElementById("denunciasCountBadge").textContent = `(${list.length} publicadas)`;
 
       if (list.length === 0) {
-        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una!</div>`;
+        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una arriba!</div>`;
         syncStickersLayerHeight();
         return;
       }
@@ -1916,7 +1948,7 @@
         showToast("🗑️ Capítulo eliminado de la videoteca DVD");
       } catch (err) {
         console.error("Error eliminando video:", err);
-        showToast("❌ No se pudo eliminar el capítulo");
+        showToast(`❌ No se pudo eliminar (${err.code || err.message})`);
       }
     }
 
@@ -1930,14 +1962,16 @@
       }
       state.selectedPhotosBase64 = [];
       const preview = document.getElementById("fotosPreview");
-      preview.innerHTML = "Procesando y limpiando metadatos GPS...";
+      preview.innerHTML = "Optimizando imágenes y limpiando metadatos GPS...";
 
-      for (const file of files) {
-        const cleanBase64 = await compressImageStripExif(file, 960, 0.7, false);
-        state.selectedPhotosBase64.push(cleanBase64);
+      try {
+        state.selectedPhotosBase64 = await prepareDenunciaPhotosUnderBudget(files);
+        renderPhotoPreviews();
+      } catch (err) {
+        console.error("Error procesando imágenes:", err);
+        preview.innerHTML = "";
+        showToast("❌ No se pudieron procesar las imágenes seleccionadas.");
       }
-
-      renderPhotoPreviews();
     });
 
     function renderPhotoPreviews() {
@@ -1994,8 +2028,15 @@
         showToast("✅ ¡Denuncia recibida! Entró a revisión y ya enviamos aviso al equipo.");
         await loadAllData();
       } catch (err) {
-        console.error(err);
-        showToast("❌ Error al guardar en Firebase. Verifica las reglas de Firestore.");
+        console.error("Error completo al guardar denuncia:", err);
+        const code = err?.code || "error-desconocido";
+        if (code === "permission-denied") {
+          showToast("❌ Error Firebase (permission-denied): Revisa que las reglas de Firestore permitan create público en /denuncias.", 6500);
+        } else if (code === "invalid-argument") {
+          showToast("❌ Error Firebase (invalid-argument): El envío superó 1 MB. Intenta con fotos más ligeras o menos imágenes.", 6500);
+        } else {
+          showToast(`❌ Error al guardar en Firebase (${code}): ${err?.message || "Verifica conexión o reglas"}`, 6500);
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = "🚀 Enviar denuncia al buzón";
@@ -2193,7 +2234,7 @@
         await signInWithEmailAndPassword(auth, email, pass);
         showToast("🔓 Sesión de administrador iniciada");
       } catch (err) {
-        showToast("❌ Correo o contraseña incorrectos en Firebase Auth");
+        showToast(`❌ Error de acceso (${err?.code || "auth-error"})`);
       }
     });
 
@@ -2279,7 +2320,7 @@
       const imgFile = document.getElementById("blogImgInput").files[0];
       let imgBase64 = "";
       if (imgFile) {
-        imgBase64 = await compressImageStripExif(imgFile, 1080, 0.75, false);
+        imgBase64 = await compressPhotoToByteBudget(imgFile, 650 * 1024);
       }
 
       const newPost = {
@@ -2675,7 +2716,7 @@
     });
 
     async function updateBannerImage(file) {
-      const base64 = await compressImageStripExif(file, 960, 0.72, false);
+      const base64 = await compressPhotoToByteBudget(file, 320 * 1024);
       state.designConfig.bannerImg = base64;
       applyDesignConfig();
       await persistDesignConfig();
@@ -2707,7 +2748,7 @@
         return true;
       } catch (err) {
         console.error("Error guardando config/diseno:", err);
-        showToast("⚠️ No se pudo guardar en Firestore (posible límite de tamaño de imágenes o permisos).");
+        showToast(`⚠️ No se pudo guardar en Firestore (${err?.code || "error"}).`);
         return false;
       }
     }
