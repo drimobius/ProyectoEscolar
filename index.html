@@ -193,8 +193,8 @@
 
     .btn-sm {
       font-size: 15px;
-      min-height: 38px;
-      padding: 5px 12px;
+      min-height: 36px;
+      padding: 4px 11px;
     }
 
     /* ===================================================================== */
@@ -368,7 +368,7 @@
       font-weight: 700;
       font-size: 16px;
       min-height: 44px;
-      padding: 10px 16px;
+      padding: 10px 15px;
       border: 2.5px solid var(--ink-main);
       border-radius: 14px 18px 4px 4px;
       background: var(--card-bg);
@@ -513,18 +513,21 @@
       margin-bottom: 14px;
     }
 
-    /* Muro de Denuncias */
+    /* ===================================================================== */
+    /* FEED COMPACTO ESTILO TWEET / HILO EXPANDIBLE PARA DENUNCIAS           */
+    /* ===================================================================== */
     .wall-toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin: 26px 0 18px;
+      margin: 0 0 18px;
       padding: 12px 16px;
       background: var(--card-bg);
       border: 2.5px solid var(--ink-main);
       border-radius: 14px;
+      box-shadow: var(--shadow-ink);
     }
 
     .wall-filters {
@@ -534,41 +537,142 @@
       align-items: center;
     }
 
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-      gap: 22px;
-    }
-
-    .denuncia-card {
+    .tweet-feed-list {
       display: flex;
       flex-direction: column;
+      gap: 14px;
+      max-width: 780px;
+      margin: 0 auto 36px;
+    }
+
+    .tweet-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--ink-main);
+      border-radius: 16px;
+      box-shadow: var(--shadow-ink);
+      padding: 14px 18px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tweet-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .tweet-header {
+      display: flex;
       justify-content: space-between;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .tweet-author-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tweet-politico {
+      font-weight: 700;
+      font-size: 19px;
+      color: var(--accent-red);
+      line-height: 1.2;
+    }
+
+    .tweet-meta {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .tweet-title {
+      font-weight: 700;
+      font-size: 17px;
+      margin: 2px 0 4px;
+    }
+
+    .tweet-body-preview {
+      margin: 0;
+      color: var(--ink-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: pre-line;
+    }
+
+    .tweet-card.expanded .tweet-body-preview {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+
+    .tweet-expand-hint {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    /* Miniaturas compactas en modo preview vs galería grande al expandir */
+    .tweet-media-strip {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    .tweet-card:not(.expanded) .tweet-media-strip img {
+      width: 74px;
+      height: 74px;
+      object-fit: cover;
+      border: 2px solid var(--ink-main);
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .tweet-card.expanded .tweet-media-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .tweet-card.expanded .tweet-media-strip img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border: 2.5px solid var(--ink-main);
+      border-radius: 10px;
+      cursor: zoom-in;
     }
 
     .status-stamp {
       display: inline-block;
       font-family: var(--font-main);
       font-weight: 700;
-      font-size: 12px;
-      padding: 3px 10px;
-      border: 2.5px solid currentColor;
+      font-size: 11px;
+      padding: 2px 9px;
+      border: 2px solid currentColor;
       border-radius: 6px;
       text-transform: uppercase;
-      transform: rotate(-2deg);
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
     }
 
     .stamp-recibida { color: #475569; }
     .stamp-revision { color: #d97706; }
     .stamp-incomodar { color: #d91e2a; background: rgba(217, 30, 42, 0.08); }
     .stamp-respuesta { color: #15803d; background: rgba(21, 128, 61, 0.08); }
+    .stamp-archivada { color: #6366f1; background: rgba(99, 102, 241, 0.1); }
 
     body.dark-mode .stamp-recibida { color: #cbd5e1; }
     body.dark-mode .stamp-revision { color: #fbbf24; }
     body.dark-mode .stamp-incomodar { color: #ff4d5a; }
     body.dark-mode .stamp-respuesta { color: #39ff14; }
+    body.dark-mode .stamp-archivada { color: #a5b4fc; }
 
     .evidence-gallery {
       display: grid;
@@ -590,14 +694,167 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       padding-top: 10px;
-      border-top: 2px dashed var(--ink-main);
+      margin-top: 10px;
+      border-top: 1.5px dashed var(--ink-main);
     }
 
     .vote-btn.voted {
       background: var(--accent-red);
       color: #fff;
+    }
+
+    /* ===================================================================== */
+    /* MÓDULO POLAROID ESQUEUMÓRFICO INTERACTIVO                             */
+    /* ===================================================================== */
+    .polaroid-board {
+      position: relative;
+      min-height: 680px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(217, 30, 42, 0.05), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 8px),
+        var(--card-bg);
+      border: 3px solid var(--ink-main);
+      border-radius: 18px;
+      box-shadow: var(--shadow-ink-lg);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .polaroid-stage {
+      position: relative;
+      width: 100%;
+      min-height: 580px;
+      margin-top: 14px;
+    }
+
+    .polaroid-card {
+      position: absolute;
+      width: 245px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f3ec 100%);
+      color: #141414;
+      border: 2px solid #d6d3c9;
+      border-radius: 4px;
+      padding: 12px 12px 14px 12px;
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.28),
+        0 2px 4px rgba(0, 0, 0, 0.18),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      z-index: 10;
+    }
+
+    .polaroid-card:active {
+      cursor: grabbing;
+      z-index: 30;
+    }
+
+    .polaroid-pin {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff6b78, #b91c1c);
+      border: 2px solid #141414;
+      box-shadow: 2px 3px 0 rgba(0,0,0,0.45);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .polaroid-photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #141418;
+      border: 1.5px solid #c7c3b8;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .polaroid-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      filter: contrast(1.04) saturate(1.06);
+    }
+
+    .polaroid-photo-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 45%, rgba(0,0,0,0.12) 100%);
+      pointer-events: none;
+    }
+
+    .polaroid-caption-row {
+      margin-top: 10px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .polaroid-marker-title {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 16px;
+      line-height: 1.2;
+      color: #18181b;
+      text-align: center;
+      word-break: break-word;
+      transform: rotate(-0.8deg);
+    }
+
+    .polaroid-reactions {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .pol-react-btn {
+      background: #faf8f2;
+      border: 1.5px solid #141414;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 13px;
+      color: #141414;
+      cursor: pointer;
+      box-shadow: 1.5px 1.5px 0 #141414;
+    }
+
+    .pol-react-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .polaroid-admin-tools {
+      display: none;
+      position: absolute;
+      top: -32px;
+      right: 0;
+      background: #141414;
+      border: 2px solid #39ff14;
+      border-radius: 8px;
+      padding: 2px 6px;
+      gap: 5px;
+      z-index: 40;
+    }
+
+    body.visual-edit-active .polaroid-admin-tools,
+    body.admin-logged-in .polaroid-admin-tools {
+      display: flex;
     }
 
     /* Blog / Muro Editorial */
@@ -830,7 +1087,7 @@
     }
 
     /* ===================================================================== */
-    /* STICKERS INTERACTIVOS (ÚNICO ELEMENTO QUE CONSERVA PERMANENT MARKER)  */
+    /* STICKERS INTERACTIVOS (SOLO VISIBLES EN TABLET Y ESCRITORIO >= 768px)  */
     /* ===================================================================== */
     #stickersLayer {
       position: absolute;
@@ -1035,7 +1292,14 @@
       display: none;
     }
 
-    @media (max-width: 768px) {
+    /* ===================================================================== */
+    /* REGLAS RESPONSIVAS PARA TELÉFONOS (INCLUYE PANTALLAS ALTA RESOLUCIÓN)  */
+    /* ===================================================================== */
+    @media (max-width: 767px) {
+      #stickersLayer {
+        display: none !important;
+      }
+
       body::before {
         left: 12px;
       }
@@ -1116,6 +1380,11 @@
         width: 100% !important;
       }
 
+      .polaroid-card {
+        width: 195px;
+        padding: 9px 9px 12px 9px;
+      }
+
       .dvd-shelf {
         padding: 16px 14px;
       }
@@ -1128,7 +1397,7 @@
 </head>
 <body>
 
-  <!-- Capa global de stickers -->
+  <!-- Capa global de stickers (solo tablet y escritorio >= 768px) -->
   <div id="stickersLayer"></div>
 
   <div class="container" id="notebookCanvas">
@@ -1136,7 +1405,7 @@
     <div id="editorFloatingBar" class="editor-floating-bar">
       <div>
         <strong>🎨 MODO EDITOR ACTIVO</strong>
-        <small style="display:block; color:#a8a8b3;">Haz clic en cualquier texto para editarlo, arrastra un logo PNG al encabezado o mueve/crea stickers (<span id="stickerCounterLabel">0</span>/12).</small>
+        <small style="display:block; color:#a8a8b3;">Edita textos, arrastra un logo PNG, mueve stickers (<span id="stickerCounterLabel">0</span>/12) o acomoda fotos en el Muro Polaroid.</small>
       </div>
       <div class="editor-bar-actions">
         <button id="addTextStickerBtn" class="btn btn-sm btn-yellow" type="button">➕ Sticker Texto</button>
@@ -1171,7 +1440,7 @@
       </div>
     </header>
 
-    <!-- BANNER EDITABLE (Soporta Drag & Drop en Modo Editor) -->
+    <!-- BANNER EDITABLE -->
     <section id="heroBanner" class="hero-banner">
       <div class="tape"></div>
       <img id="customBannerImg" class="custom-banner-img" alt="Banner Proyecto Escolar" style="display:none;" />
@@ -1187,6 +1456,8 @@
     <!-- NAVEGACIÓN PRINCIPAL -->
     <nav class="nav-tabs" role="tablist">
       <button class="tab-btn active" data-tab="denuncias" data-editable-id="tab-label-denuncias">📢 Incomoda a un Político</button>
+      <button class="tab-btn" data-tab="archivo" data-editable-id="tab-label-archivo">📦 Archivo de Denuncias</button>
+      <button class="tab-btn" data-tab="polaroids" data-editable-id="tab-label-polaroids">📸 Muro Polaroid</button>
       <button class="tab-btn" data-tab="blog" data-editable-id="tab-label-blog">✍️ Muro Editorial</button>
       <button class="tab-btn" data-tab="dvds" data-editable-id="tab-label-dvds">📀 Videoteca DVD</button>
       <button class="tab-btn" data-tab="privacidad" data-editable-id="tab-label-privacidad">🛡️ Cómo te protegemos</button>
@@ -1194,10 +1465,30 @@
     </nav>
 
     <!-- ===================================================================== -->
-    <!-- MÓDULO 1: INCOMODA A UN POLÍTICO                                      -->
+    <!-- MÓDULO 1: INCOMODA A UN POLÍTICO (FEED ARRIBA + FORMULARIO ABAJO)     -->
     <!-- ===================================================================== -->
     <section id="tab-denuncias" class="section-panel active">
-      <div class="sketch-box">
+      <!-- 1A. FEED TIPO TWEET EXPANDIBLE (LO PRIMERO QUE SE VE) -->
+      <div class="wall-toolbar">
+        <div>
+          <strong style="font-size: 20px;" data-editable-id="wall-heading">🧱 Feed de Denuncias Activas</strong>
+          <span id="denunciasCountBadge" style="margin-left: 8px; color: var(--ink-muted);">(0 publicadas)</span>
+        </div>
+
+        <div class="wall-filters">
+          <input type="text" id="searchDenunciasInput" placeholder="Buscar político o estado..." style="width: 205px; padding: 8px 12px;" />
+          <select id="sortDenunciasSelect" style="width: auto; padding: 8px 12px;">
+            <option value="votes">🔥 Más votadas</option>
+            <option value="recent">🕒 Más recientes</option>
+          </select>
+          <button type="button" id="scrollToDenunciaFormBtn" class="btn btn-sm btn-red">✍️ Subir denuncia ↓</button>
+        </div>
+      </div>
+
+      <div id="denunciasWallGrid" class="tweet-feed-list"></div>
+
+      <!-- 1B. FORMULARIO PARA SUBIR DENUNCIA (DEBAJO DEL FEED) -->
+      <div id="nuevaDenunciaCard" class="sketch-box">
         <div class="tape"></div>
         <h2 style="color: var(--accent-red); margin-bottom: 6px;" data-editable-id="form-heading">📝 Nueva denuncia ciudadana</h2>
         <p style="margin-top:0; color: var(--ink-muted);" data-editable-id="form-intro">No pedimos registro ni correo. Solo escribe a quién hay que incomodar y adjunta evidencia si la tienes.</p>
@@ -1239,28 +1530,48 @@
           <button type="submit" id="submitDenunciaBtn" class="btn btn-red" style="width:100%; max-width:340px;">🚀 Enviar denuncia al buzón</button>
         </form>
       </div>
-
-      <!-- MURO PÚBLICO DE DENUNCIAS -->
-      <div class="wall-toolbar">
-        <div>
-          <strong style="font-size: 20px;" data-editable-id="wall-heading">🧱 Muro Público de Denuncias</strong>
-          <span id="denunciasCountBadge" style="margin-left: 8px; color: var(--ink-muted);">(0 publicadas)</span>
-        </div>
-
-        <div class="wall-filters">
-          <input type="text" id="searchDenunciasInput" placeholder="Buscar político o estado..." style="width: 210px; padding: 8px 12px;" />
-          <select id="sortDenunciasSelect" style="width: auto; padding: 8px 12px;">
-            <option value="votes">🔥 Más votadas</option>
-            <option value="recent">🕒 Más recientes</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="denunciasWallGrid" class="cards-grid"></div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- MÓDULO 2: BLOG / MURO EDITORIAL                                       -->
+    <!-- MÓDULO 2: ARCHIVO DE DENUNCIAS (CASOS YA REALIZADOS / ARCHIVADOS)     -->
+    <!-- ===================================================================== -->
+    <section id="tab-archivo" class="section-panel">
+      <div class="wall-toolbar">
+        <div>
+          <strong style="font-size: 20px;" data-editable-id="archive-heading">📦 Archivo de Denuncias Atendidas</strong>
+          <span id="archivoCountBadge" style="margin-left: 8px; color: var(--ink-muted);">(0 archivadas)</span>
+        </div>
+
+        <div class="wall-filters">
+          <input type="text" id="searchArchivoInput" placeholder="Buscar en el archivo..." style="width: 220px; padding: 8px 12px;" />
+        </div>
+      </div>
+
+      <div id="archivoWallGrid" class="tweet-feed-list"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 3: MURO POLAROID ESQUEUMÓRFICO                                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-polaroids" class="section-panel">
+      <div class="polaroid-board">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="margin-bottom:4px;" data-editable-id="polaroid-heading">📸 Muro de Instantáneas Polaroid</h2>
+            <p style="margin:0; color:var(--ink-muted);" data-editable-id="polaroid-subtitle">Recuerdos de calle, detrás de cámaras y momentos incómodos. Agarra y mueve cualquier foto libremente sobre el tablero.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="addPolaroidTriggerBtn" class="btn btn-yellow" type="button" style="display:none;">➕ Subir Polaroid</button>
+            <input type="file" id="polaroidFileInput" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+
+        <div id="polaroidStage" class="polaroid-stage"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MÓDULO 4: BLOG / MURO EDITORIAL                                       -->
     <!-- ===================================================================== -->
     <section id="tab-blog" class="section-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
@@ -1275,7 +1586,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- MÓDULO 3: VIDEOTECA DVD ESQUEUMÓRFICA                                 -->
+    <!-- MÓDULO 5: VIDEOTECA DVD ESQUEUMÓRFICA                                 -->
     <!-- ===================================================================== -->
     <section id="tab-dvds" class="section-panel">
       <div class="dvd-shelf">
@@ -1342,7 +1653,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- MÓDULO 4: CÓMO TE PROTEGEMOS                                          -->
+    <!-- MÓDULO 6: CÓMO TE PROTEGEMOS                                          -->
     <!-- ===================================================================== -->
     <section id="tab-privacidad" class="section-panel">
       <div class="sketch-box-alt">
@@ -1375,7 +1686,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- MÓDULO 5: CONTACTO CLÁSICO                                            -->
+    <!-- MÓDULO 7: CONTACTO CLÁSICO                                            -->
     <!-- ===================================================================== -->
     <section id="tab-contacto" class="section-panel">
       <div class="sketch-box" style="max-width: 680px; margin: 0 auto;">
@@ -1408,7 +1719,7 @@
   <footer class="notebook-footer">
     <div>
       <strong data-editable-id="footer-title">Proyecto Escolar • incomodaaunpolitico.com</strong>
-      <p style="margin:2px 0 0; font-size:15px; color:var(--ink-muted);" data-editable-id="footer-note">Tip: si algún sticker te tapa un texto en el cuaderno, agárralo y aviéntalo a un lado.</p>
+      <p style="margin:2px 0 0; font-size:15px; color:var(--ink-muted);" data-editable-id="footer-note">Tip: en tablet o compu, si algún sticker te tapa un texto, agárralo y aviéntalo a un lado.</p>
     </div>
 
     <div class="secret-rock-zone" title="Una piedra común y corriente hasta abajo del cuaderno...">
@@ -1461,8 +1772,8 @@
         <h3>📥 Denuncias pendientes (<span id="pendingCount">0</span>)</h3>
         <div id="pendingDenunciasList" style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;"></div>
 
-        <!-- 2. Gestionar estatus de denuncias publicadas -->
-        <h3>🏷️ Seguimiento de denuncias publicadas</h3>
+        <!-- 2. Gestionar estatus y archivado de denuncias publicadas -->
+        <h3>🏷️ Seguimiento y archivo de denuncias publicadas</h3>
         <div id="approvedManageList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px;"></div>
 
         <!-- 3. Publicar en el Blog Editorial -->
@@ -1540,7 +1851,7 @@
   <div id="toastBox" class="toast"></div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA DE LA APLICACIÓN (FIREBASE + WEBHOOK + EDITOR TOTAL + STICKERS)-->
+  <!-- LÓGICA DE LA APLICACIÓN                                               -->
   <!-- ===================================================================== -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -1565,7 +1876,8 @@
 
     const WEB3FORMS_ACCESS_KEY = "ed61a08f-778d-4238-a5b6-b0f53ea52d6c";
     const MAX_STICKERS = 12;
-    const MAX_DENUNCIA_TOTAL_PHOTO_BYTES = 780 * 1024; // ~780 KB total para dejar margen bajo 1 MiB de Firestore
+    const MAX_DENUNCIA_TOTAL_PHOTO_BYTES = 780 * 1024;
+    const TABLET_MIN_WIDTH = 768;
 
     const DEFAULT_LOGO_SVG_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" width="320" height="185">
@@ -1607,8 +1919,10 @@
 
     let state = {
       denuncias: [],
+      polaroids: [],
       blog: [],
       videos: [...DEFAULT_VIDEOS],
+      expandedDenunciaIds: new Set(),
       selectedPhotosBase64: [],
       selectedDvdYear: "2026",
       isAdmin: false,
@@ -1625,8 +1939,12 @@
     document.getElementById("siteLogoImg").src = DEFAULT_LOGO_SVG_DATA_URI;
 
     // =========================================================================
-    // 3. UTILIDADES Y COMPRESIÓN ADAPTATIVA ANTI-LÍMITE FIRESTORE (1 MiB)
+    // 3. UTILIDADES Y COMPRESIÓN ADAPTATIVA
     // =========================================================================
+    function isTabletOrDesktop() {
+      return window.innerWidth >= TABLET_MIN_WIDTH;
+    }
+
     function showToast(msg, durationMs = 4200) {
       const box = document.getElementById("toastBox");
       box.textContent = msg;
@@ -1764,6 +2082,13 @@
       }
 
       try {
+        const polSnap = await getDocs(collection(db, "polaroids"));
+        state.polaroids = polSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.warn("Error leyendo polaroids:", err);
+      }
+
+      try {
         const blogSnap = await getDocs(collection(db, "blog"));
         state.blog = blogSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (err) {
@@ -1782,6 +2107,8 @@
       }
 
       renderDenunciasWall();
+      renderArchivoWall();
+      renderPolaroidsBoard();
       renderBlogFeed();
       renderDvdChapters(state.selectedDvdYear);
       repositionAllStickers();
@@ -1789,20 +2116,67 @@
     }
 
     // =========================================================================
-    // 5. RENDERIZADO DE MÓDULOS
+    // 5. RENDERIZADO DEL FEED TIPO TWEET EXPANDIBLE + ARCHIVO DE DENUNCIAS
     // =========================================================================
     function getStampClass(estatus) {
       if (estatus === "En revisión") return "stamp-revision";
       if (estatus === "Ya lo fuimos a incomodar") return "stamp-incomodar";
       if (estatus === "Con respuesta") return "stamp-respuesta";
+      if (estatus === "Archivada") return "stamp-archivada";
       return "stamp-recibida";
+    }
+
+    function buildTweetCardHtml(item, isArchivedSection = false) {
+      const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
+      const hasVoted = votedIds.includes(item.id);
+      const isExpanded = state.expandedDenunciaIds.has(item.id);
+      const photos = Array.isArray(item.fotos) ? item.fotos : [];
+      const hasLongText = (item.descripcion || "").length > 125 || (item.descripcion || "").includes("\n");
+      const canExpand = hasLongText || photos.length > 0;
+
+      const photosHtml = photos.length > 0
+        ? `<div class="tweet-media-strip">${photos.map(src => `<img src="${src}" alt="Evidencia" ${isExpanded ? `data-zoom="${src}"` : ""} />`).join("")}</div>`
+        : "";
+
+      const adminArchiveBtn = state.isAdmin
+        ? (isArchivedSection
+            ? `<button class="btn btn-sm btn-yellow" data-unarchive-id="${item.id}" type="button">↩️ Devolver al feed</button>`
+            : `<button class="btn btn-sm" data-archive-id="${item.id}" type="button">📦 Archivar</button>`)
+        : "";
+
+      return `
+        <article class="tweet-card ${isExpanded ? "expanded" : ""}" data-tweet-card="${item.id}">
+          <div class="tweet-header">
+            <div class="tweet-author-line">
+              <span class="tweet-politico">${escapeHtml(item.politico)}</span>
+              ${item.ubicacion ? `<span class="tweet-meta">• 📍 ${escapeHtml(item.ubicacion)}</span>` : ""}
+              ${item.createdAt ? `<span class="tweet-meta">• ${new Date(item.createdAt).toLocaleDateString("es-MX")}</span>` : ""}
+            </div>
+            <span class="status-stamp ${getStampClass(item.estatusSeguimiento)}">${escapeHtml(item.estatusSeguimiento || "Recibida")}</span>
+          </div>
+
+          ${item.titulo ? `<div class="tweet-title">${escapeHtml(item.titulo)}</div>` : ""}
+          ${item.descripcion ? `<p class="tweet-body-preview">${escapeHtml(item.descripcion)}</p>` : ""}
+          ${canExpand ? `<span class="tweet-expand-hint">${isExpanded ? "▲ Colapsar reporte" : "▾ Toca para expandir reporte completo"}</span>` : ""}
+          ${photosHtml}
+
+          <div class="card-footer">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-denuncia="${item.id}" type="button">
+                ✊ ${hasVoted ? "Votada" : "Votar"} (${item.votos || 0})
+              </button>
+              <button class="btn btn-sm" data-share-title="${escapeHtml(item.politico)}" type="button">🔗 Compartir</button>
+            </div>
+            ${adminArchiveBtn}
+          </div>
+        </article>
+      `;
     }
 
     function renderDenunciasWall() {
       const grid = document.getElementById("denunciasWallGrid");
       const sortBy = document.getElementById("sortDenunciasSelect").value;
       const searchTerm = document.getElementById("searchDenunciasInput").value.trim().toLowerCase();
-      const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
 
       let list = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
 
@@ -1810,7 +2184,8 @@
         list = list.filter(d =>
           (d.politico || "").toLowerCase().includes(searchTerm) ||
           (d.ubicacion || "").toLowerCase().includes(searchTerm) ||
-          (d.titulo || "").toLowerCase().includes(searchTerm)
+          (d.titulo || "").toLowerCase().includes(searchTerm) ||
+          (d.descripcion || "").toLowerCase().includes(searchTerm)
         );
       }
 
@@ -1819,45 +2194,233 @@
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
-      document.getElementById("denunciasCountBadge").textContent = `(${list.length} publicadas)`;
+      document.getElementById("denunciasCountBadge").textContent = `(${list.length} activas)`;
 
       if (list.length === 0) {
-        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una arriba!</div>`;
+        grid.innerHTML = `<div class="sketch-box" style="text-align:center;">No hay denuncias activas con ese filtro. ¡Sube una abajo o revisa el Archivo de Denuncias!</div>`;
         syncStickersLayerHeight();
         return;
       }
 
-      grid.innerHTML = list.map(item => {
-        const hasVoted = votedIds.includes(item.id);
-        const photosHtml = (item.fotos && item.fotos.length)
-          ? `<div class="evidence-gallery">${item.fotos.map(src => `<img src="${src}" alt="Evidencia" data-zoom="${src}" />`).join("")}</div>`
-          : "";
-
-        return `
-          <article class="sketch-box denuncia-card">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <span class="status-stamp ${getStampClass(item.estatusSeguimiento)}">${item.estatusSeguimiento || "Recibida"}</span>
-                ${item.ubicacion ? `<small style="color:var(--ink-muted);">📍 ${escapeHtml(item.ubicacion)}</small>` : ""}
-              </div>
-              <h3 style="margin-bottom:4px; color:var(--accent-red);">${escapeHtml(item.politico)}</h3>
-              ${item.titulo ? `<strong style="display:block; margin-bottom:6px;">${escapeHtml(item.titulo)}</strong>` : ""}
-              ${item.descripcion ? `<p style="margin:0 0 8px;">${escapeHtml(item.descripcion)}</p>` : ""}
-              ${photosHtml}
-            </div>
-
-            <div class="card-footer">
-              <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-denuncia="${item.id}" type="button">
-                ✊ ${hasVoted ? "Votada" : "Votar"} (${item.votos || 0})
-              </button>
-              <button class="btn btn-sm" data-share-title="${escapeHtml(item.politico)}" type="button">🔗 Compartir</button>
-            </div>
-          </article>
-        `;
-      }).join("");
+      grid.innerHTML = list.map(item => buildTweetCardHtml(item, false)).join("");
       syncStickersLayerHeight();
     }
 
+    function renderArchivoWall() {
+      const grid = document.getElementById("archivoWallGrid");
+      const searchTerm = document.getElementById("searchArchivoInput").value.trim().toLowerCase();
+
+      let list = state.denuncias.filter(d => d.estadoModeracion === "archivada");
+
+      if (searchTerm) {
+        list = list.filter(d =>
+          (d.politico || "").toLowerCase().includes(searchTerm) ||
+          (d.ubicacion || "").toLowerCase().includes(searchTerm) ||
+          (d.titulo || "").toLowerCase().includes(searchTerm) ||
+          (d.descripcion || "").toLowerCase().includes(searchTerm)
+        );
+      }
+
+      list.sort((a, b) => (b.archivedAt || b.createdAt || 0) - (a.archivedAt || a.createdAt || 0));
+      document.getElementById("archivoCountBadge").textContent = `(${list.length} archivadas)`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="sketch-box-alt" style="text-align:center;">Aún no hay denuncias archivadas. Cuando atendamos o grabemos una del feed principal, aparecerá aquí como expediente histórico.</div>`;
+        syncStickersLayerHeight();
+        return;
+      }
+
+      grid.innerHTML = list.map(item => buildTweetCardHtml(item, true)).join("");
+      syncStickersLayerHeight();
+    }
+
+    // =========================================================================
+    // 6. MÓDULO POLAROID ESQUEUMÓRFICO (ARRASTRE LIBRE + PLUMÓN + REACCIONES)
+    // =========================================================================
+    function renderPolaroidsBoard() {
+      const stage = document.getElementById("polaroidStage");
+      const list = [...state.polaroids].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      if (list.length === 0) {
+        stage.style.minHeight = "260px";
+        stage.innerHTML = `<div class="sketch-box" style="max-width:520px; margin:24px auto; text-align:center;">Aún no hay instantáneas Polaroid colgadas. Inicia sesión como Admin para subir la primera foto con título de plumón.</div>`;
+        syncStickersLayerHeight();
+        return;
+      }
+
+      const stageWidth = stage.clientWidth || Math.min(window.innerWidth - 60, 1020);
+      const cardW = isTabletOrDesktop() ? 245 : 195;
+      const cols = Math.max(1, Math.floor(stageWidth / (cardW + 24)));
+
+      let maxBottom = 560;
+
+      stage.innerHTML = list.map((pol, idx) => {
+        const defaultCol = idx % cols;
+        const defaultRow = Math.floor(idx / cols);
+        const defaultX = 16 + defaultCol * (cardW + 22);
+        const defaultY = 14 + defaultRow * 325;
+
+        const leftPx = typeof pol.xPx === "number"
+          ? Math.min(Math.max(6, stageWidth - cardW - 6), Math.max(6, pol.xPx))
+          : defaultX;
+        const topPx = typeof pol.yPx === "number" ? Math.max(6, pol.yPx) : defaultY;
+        const rot = typeof pol.rotate === "number" ? pol.rotate : ((idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 1));
+
+        maxBottom = Math.max(maxBottom, topPx + 350);
+
+        const rx = pol.reacciones || { "🔥": 0, "😂": 0, "👀": 0 };
+
+        return `
+          <div class="polaroid-card"
+               data-polaroid-id="${pol.id}"
+               style="left:${leftPx}px; top:${topPx}px; transform:rotate(${rot}deg);"
+               title="Arrástrame por el tablero">
+            <div class="polaroid-pin"></div>
+            <div class="polaroid-admin-tools">
+              <button type="button" class="sticker-tool-btn" data-pol-edit="${pol.id}" title="Editar título plumón">✏️</button>
+              <button type="button" class="sticker-tool-btn" data-pol-del="${pol.id}" title="Eliminar Polaroid">🗑️</button>
+            </div>
+            <div class="polaroid-photo-frame">
+              <img src="${pol.src}" alt="${escapeHtml(pol.titulo || "Instantánea Proyecto Escolar")}" />
+            </div>
+            <div class="polaroid-caption-row">
+              <div class="polaroid-marker-title">${escapeHtml(pol.titulo || "Sin título")}</div>
+              <div class="polaroid-reactions">
+                ${["🔥", "😂", "👀"].map(emoji => `
+                  <button type="button" class="pol-react-btn" data-react-polaroid="${pol.id}" data-emoji="${emoji}">
+                    ${emoji} ${rx[emoji] || 0}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      stage.style.minHeight = `${maxBottom}px`;
+      bindPolaroidPhysicsAndDrag();
+      syncStickersLayerHeight();
+    }
+
+    function bindPolaroidPhysicsAndDrag() {
+      const stage = document.getElementById("polaroidStage");
+      document.querySelectorAll(".polaroid-card").forEach(el => {
+        let isDragging = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+        let vx = 0, vy = 0, lastX = 0, lastY = 0;
+
+        const onPointerDown = (e) => {
+          if (e.target.closest(".polaroid-admin-tools") || e.target.closest(".pol-react-btn")) return;
+          isDragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          origLeft = el.offsetLeft;
+          origTop = el.offsetTop;
+          vx = 0;
+          vy = 0;
+          el.setPointerCapture(e.pointerId);
+        };
+
+        const onPointerMove = (e) => {
+          if (!isDragging) return;
+          vx = e.clientX - lastX;
+          vy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          const newLeft = origLeft + (e.clientX - startX);
+          const newTop = origTop + (e.clientY - startY);
+          el.style.left = `${newLeft}px`;
+          el.style.top = `${newTop}px`;
+        };
+
+        const onPointerUp = async (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          el.releasePointerCapture(e.pointerId);
+
+          let finalLeft = el.offsetLeft + vx * 4;
+          let finalTop = el.offsetTop + vy * 4;
+
+          const maxLeft = Math.max(6, stage.clientWidth - el.offsetWidth - 6);
+          const maxTop = Math.max(6, stage.clientHeight - el.offsetHeight - 6);
+          finalLeft = Math.min(maxLeft, Math.max(6, finalLeft));
+          finalTop = Math.min(maxTop, Math.max(6, finalTop));
+
+          el.style.transition = "left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+          el.style.left = `${finalLeft}px`;
+          el.style.top = `${finalTop}px`;
+          setTimeout(() => { el.style.transition = ""; }, 300);
+
+          if (state.visualEditMode) {
+            const polId = el.getAttribute("data-polaroid-id");
+            const pol = state.polaroids.find(p => p.id === polId);
+            if (pol) {
+              pol.xPx = Math.round(finalLeft);
+              pol.yPx = Math.round(finalTop);
+              try {
+                await updateDoc(doc(db, "polaroids", polId), {
+                  xPx: pol.xPx,
+                  yPx: pol.yPx
+                });
+                showToast("📌 Posición fija de Polaroid guardada");
+              } catch (err) {
+                console.error("Error guardando posición Polaroid:", err);
+              }
+            }
+          }
+        };
+
+        el.addEventListener("pointerdown", onPointerDown);
+        el.addEventListener("pointermove", onPointerMove);
+        el.addEventListener("pointerup", onPointerUp);
+      });
+    }
+
+    const polaroidFileInput = document.getElementById("polaroidFileInput");
+    document.getElementById("addPolaroidTriggerBtn").addEventListener("click", () => {
+      polaroidFileInput.click();
+    });
+
+    polaroidFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const titulo = prompt("Título escrito con plumón debajo de la Polaroid:", "DETRÁS DE CÁMARAS");
+      if (titulo === null) {
+        e.target.value = "";
+        return;
+      }
+
+      try {
+        const compressedSrc = await compressPhotoToByteBudget(file, 360 * 1024);
+        const randomRot = Math.floor(Math.random() * 9) - 4;
+        const idx = state.polaroids.length;
+
+        const newPol = {
+          src: compressedSrc,
+          titulo: titulo.trim() || "PROYECTO ESCOLAR",
+          xPx: 24 + (idx % 3) * 260,
+          yPx: 20 + Math.floor(idx / 3) * 320,
+          rotate: randomRot,
+          reacciones: { "🔥": 0, "😂": 0, "👀": 0 },
+          createdAt: Date.now()
+        };
+
+        await addDoc(collection(db, "polaroids"), newPol);
+        e.target.value = "";
+        await loadAllData();
+        showToast("📸 ¡Instantánea Polaroid colgada en el muro!");
+      } catch (err) {
+        console.error("Error subiendo Polaroid:", err);
+        showToast(`❌ No se pudo subir la Polaroid (${err?.code || "error"})`);
+      }
+    });
+
+    // =========================================================================
+    // 7. BLOG Y VIDEOTECA DVD
+    // =========================================================================
     function renderBlogFeed() {
       const container = document.getElementById("blogFeedList");
       const votedPosts = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
@@ -1953,8 +2516,13 @@
     }
 
     // =========================================================================
-    // 6. ENVÍO DE DENUNCIA
+    // 8. ENVÍO DE DENUNCIA Y SCROLL SUAVE
     // =========================================================================
+    document.getElementById("scrollToDenunciaFormBtn").addEventListener("click", () => {
+      document.getElementById("nuevaDenunciaCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("politicoInput").focus(), 450);
+    });
+
     document.getElementById("fotosInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files).slice(0, 3);
       if (e.target.files.length > 3) {
@@ -2031,11 +2599,11 @@
         console.error("Error completo al guardar denuncia:", err);
         const code = err?.code || "error-desconocido";
         if (code === "permission-denied") {
-          showToast("❌ Error Firebase (permission-denied): Revisa que las reglas de Firestore permitan create público en /denuncias.", 6500);
+          showToast("❌ Error Firebase (permission-denied): Revisa las reglas de Firestore en /denuncias.", 6500);
         } else if (code === "invalid-argument") {
-          showToast("❌ Error Firebase (invalid-argument): El envío superó 1 MB. Intenta con fotos más ligeras o menos imágenes.", 6500);
+          showToast("❌ Error Firebase (invalid-argument): El envío superó 1 MB.", 6500);
         } else {
-          showToast(`❌ Error al guardar en Firebase (${code}): ${err?.message || "Verifica conexión o reglas"}`, 6500);
+          showToast(`❌ Error al guardar en Firebase (${code}): ${err?.message || "Verifica conexión"}`, 6500);
         }
       } finally {
         btn.disabled = false;
@@ -2044,9 +2612,10 @@
     });
 
     // =========================================================================
-    // 7. VOTOS, REACCIONES, COMPARTIR Y CONTACTO
+    // 9. INTERACCIONES GLOBALES (EXPANDIR TWEETS, ARCHIVAR, VOTOS, POLAROIDS)
     // =========================================================================
     document.addEventListener("click", async (e) => {
+      // Eliminar video DVD
       const delVidId = e.target.closest("[data-delete-video-id]")?.getAttribute("data-delete-video-id");
       if (delVidId) {
         e.stopPropagation();
@@ -2054,8 +2623,37 @@
         return;
       }
 
+      // Archivar denuncia
+      const archiveId = e.target.closest("[data-archive-id]")?.getAttribute("data-archive-id");
+      if (archiveId) {
+        e.stopPropagation();
+        await updateDoc(doc(db, "denuncias", archiveId), {
+          estadoModeracion: "archivada",
+          estatusSeguimiento: "Archivada",
+          archivedAt: Date.now()
+        });
+        await loadAllData();
+        showToast("📦 Denuncia enviada a Archivo de Denuncias");
+        return;
+      }
+
+      // Desarchivar denuncia
+      const unarchiveId = e.target.closest("[data-unarchive-id]")?.getAttribute("data-unarchive-id");
+      if (unarchiveId) {
+        e.stopPropagation();
+        await updateDoc(doc(db, "denuncias", unarchiveId), {
+          estadoModeracion: "aprobada",
+          estatusSeguimiento: "Ya lo fuimos a incomodar"
+        });
+        await loadAllData();
+        showToast("↩️ Denuncia devuelta al feed activo");
+        return;
+      }
+
+      // Votar denuncia
       const voteDenId = e.target.closest("[data-vote-denuncia]")?.getAttribute("data-vote-denuncia");
       if (voteDenId) {
+        e.stopPropagation();
         const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
         if (votedIds.includes(voteDenId)) {
           showToast("✊ Ya votaste esta denuncia desde este dispositivo.");
@@ -2067,11 +2665,58 @@
         const item = state.denuncias.find(d => d.id === voteDenId);
         if (item) item.votos = (item.votos || 0) + 1;
         renderDenunciasWall();
+        renderArchivoWall();
 
         await updateDoc(doc(db, "denuncias", voteDenId), { votos: increment(1) });
         showToast("🔥 ¡Voto sumado!");
+        return;
       }
 
+      // Reaccionar a Polaroid
+      const polReactBtn = e.target.closest("[data-react-polaroid]");
+      if (polReactBtn) {
+        e.stopPropagation();
+        const polId = polReactBtn.getAttribute("data-react-polaroid");
+        const emoji = polReactBtn.getAttribute("data-emoji");
+        const pol = state.polaroids.find(p => p.id === polId);
+        if (pol) {
+          pol.reacciones = pol.reacciones || { "🔥": 0, "😂": 0, "👀": 0 };
+          pol.reacciones[emoji] = (pol.reacciones[emoji] || 0) + 1;
+          renderPolaroidsBoard();
+          await updateDoc(doc(db, "polaroids", polId), { [`reacciones.${emoji}`]: increment(1) });
+        }
+        return;
+      }
+
+      // Editar título plumón Polaroid
+      const editPolId = e.target.closest("[data-pol-edit]")?.getAttribute("data-pol-edit");
+      if (editPolId) {
+        e.stopPropagation();
+        const pol = state.polaroids.find(p => p.id === editPolId);
+        if (pol) {
+          const nuevoTitulo = prompt("Editar título de plumón:", pol.titulo || "");
+          if (nuevoTitulo !== null && nuevoTitulo.trim()) {
+            pol.titulo = nuevoTitulo.trim();
+            renderPolaroidsBoard();
+            await updateDoc(doc(db, "polaroids", editPolId), { titulo: pol.titulo });
+            showToast("🖊️ Título actualizado");
+          }
+        }
+        return;
+      }
+
+      // Eliminar Polaroid
+      const delPolId = e.target.closest("[data-pol-del]")?.getAttribute("data-pol-del");
+      if (delPolId) {
+        e.stopPropagation();
+        if (!confirm("¿Quitar esta Polaroid del muro?")) return;
+        await deleteDoc(doc(db, "polaroids", delPolId));
+        await loadAllData();
+        showToast("🗑️ Polaroid eliminada");
+        return;
+      }
+
+      // Votar post blog
       const voteBlogId = e.target.closest("[data-vote-blog]")?.getAttribute("data-vote-blog");
       if (voteBlogId) {
         const votedIds = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
@@ -2087,8 +2732,10 @@
         renderBlogFeed();
 
         await updateDoc(doc(db, "blog", voteBlogId), { votos: increment(1) });
+        return;
       }
 
+      // Reaccionar post blog
       const reactBtn = e.target.closest("[data-react-blog]");
       if (reactBtn) {
         const postId = reactBtn.getAttribute("data-react-blog");
@@ -2100,10 +2747,13 @@
           renderBlogFeed();
           await updateDoc(doc(db, "blog", postId), { [`reacciones.${emoji}`]: increment(1) });
         }
+        return;
       }
 
+      // Compartir
       const shareTitle = e.target.closest("[data-share-title]")?.getAttribute("data-share-title");
       if (shareTitle) {
+        e.stopPropagation();
         const shareUrl = window.location.href;
         if (navigator.share) {
           navigator.share({ title: `Incomoda a un Político: ${shareTitle}`, url: shareUrl });
@@ -2111,21 +2761,42 @@
           navigator.clipboard.writeText(`${shareTitle} — ${shareUrl}`);
           showToast("🔗 Enlace copiado al portapapeles");
         }
+        return;
       }
 
+      // Zoom Lightbox
       const zoomSrc = e.target.getAttribute("data-zoom");
       if (zoomSrc) {
+        e.stopPropagation();
         document.getElementById("lightboxImg").src = zoomSrc;
         document.getElementById("lightboxModal").classList.add("open");
+        return;
       }
 
+      // Expandir / colapsar tarjeta tipo tweet
+      const tweetCard = e.target.closest("[data-tweet-card]");
+      if (tweetCard && !e.target.closest("button") && !e.target.closest("select")) {
+        const id = tweetCard.getAttribute("data-tweet-card");
+        if (state.expandedDenunciaIds.has(id)) {
+          state.expandedDenunciaIds.delete(id);
+        } else {
+          state.expandedDenunciaIds.add(id);
+        }
+        renderDenunciasWall();
+        renderArchivoWall();
+        return;
+      }
+
+      // Seleccionar estuche DVD
       const dvdCase = e.target.closest(".dvd-case");
       if (dvdCase && !state.visualEditMode) {
         const year = dvdCase.getAttribute("data-year");
         renderDvdChapters(year);
         showToast(`💿 Disco ${year} cargado`);
+        return;
       }
 
+      // Seleccionar capítulo DVD
       const chapterBtn = e.target.closest(".chapter-item");
       if (chapterBtn) {
         document.querySelectorAll(".chapter-item").forEach(b => b.classList.remove("active"));
@@ -2141,6 +2812,7 @@
 
     document.getElementById("sortDenunciasSelect").addEventListener("change", renderDenunciasWall);
     document.getElementById("searchDenunciasInput").addEventListener("input", renderDenunciasWall);
+    document.getElementById("searchArchivoInput").addEventListener("input", renderArchivoWall);
 
     document.getElementById("contactForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2158,7 +2830,7 @@
     });
 
     // =========================================================================
-    // 8. NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
+    // 10. NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
     // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2166,7 +2838,9 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById(`tab-${btn.getAttribute("data-tab")}`).classList.add("active");
+        const tabKey = btn.getAttribute("data-tab");
+        document.getElementById(`tab-${tabKey}`).classList.add("active");
+        if (tabKey === "polaroids") renderPolaroidsBoard();
         repositionAllStickers();
       });
     });
@@ -2179,7 +2853,7 @@
     });
 
     // =========================================================================
-    // 9. ROCA SECRETA EN FOOTER + PANEL ADMIN (FIREBASE AUTH)
+    // 11. ROCA SECRETA EN FOOTER + PANEL ADMIN (FIREBASE AUTH)
     // =========================================================================
     const rockSvg = document.getElementById("secretRockSvg");
     rockSvg.addEventListener("click", () => {
@@ -2205,13 +2879,17 @@
 
     function setAdminUI(isLoggedIn, label = "Admin") {
       state.isAdmin = isLoggedIn;
+      document.body.classList.toggle("admin-logged-in", isLoggedIn);
       document.getElementById("adminLoginView").style.display = isLoggedIn ? "none" : "block";
       document.getElementById("adminDashboardView").style.display = isLoggedIn ? "block" : "none";
       document.getElementById("adminPanelTriggerBtn").style.display = isLoggedIn ? "inline-flex" : "none";
       document.getElementById("visualEditorToggleBtn").style.display = isLoggedIn ? "inline-flex" : "none";
       document.getElementById("quickNewPostBtn").style.display = isLoggedIn ? "inline-flex" : "none";
       document.getElementById("openAddVideoModalBtn").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("addPolaroidTriggerBtn").style.display = isLoggedIn ? "inline-flex" : "none";
       document.getElementById("adminUserLabel").textContent = `🔓 Conectado como ${label}`;
+      renderDenunciasWall();
+      renderArchivoWall();
       renderDvdChapters(state.selectedDvdYear);
       if (isLoggedIn) renderAdminLists();
     }
@@ -2247,7 +2925,9 @@
 
     function renderAdminLists() {
       const pending = state.denuncias.filter(d => d.estadoModeracion === "pendiente");
-      const approved = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
+      const activeAndArchived = state.denuncias.filter(
+        d => d.estadoModeracion === "aprobada" || d.estadoModeracion === "archivada"
+      );
       document.getElementById("pendingCount").textContent = pending.length;
 
       const pendingBox = document.getElementById("pendingDenunciasList");
@@ -2266,14 +2946,20 @@
         `).join("");
 
       const approvedBox = document.getElementById("approvedManageList");
-      approvedBox.innerHTML = approved.map(d => `
+      approvedBox.innerHTML = activeAndArchived.map(d => `
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px;">
-          <span><strong>${escapeHtml(d.politico)}</strong> (${d.votos || 0} votos)</span>
-          <select data-status-id="${d.id}" style="width:auto; padding:4px 10px;">
-            ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta"].map(st =>
-              `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
-            ).join("")}
-          </select>
+          <span><strong>${escapeHtml(d.politico)}</strong> (${d.votos || 0} votos) ${d.estadoModeracion === "archivada" ? "<em>[Archivada]</em>" : ""}</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <select data-status-id="${d.id}" style="width:auto; padding:4px 10px;">
+              ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta", "Archivada"].map(st =>
+                `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+            ${d.estadoModeracion === "archivada"
+              ? `<button type="button" class="btn btn-sm btn-yellow" data-unarchive-id="${d.id}">↩️ Reactivar</button>`
+              : `<button type="button" class="btn btn-sm" data-archive-id="${d.id}">📦 Archivar</button>`
+            }
+          </div>
         </div>
       `).join("");
 
@@ -2309,7 +2995,12 @@
       const statusId = e.target.getAttribute("data-status-id");
       if (statusId) {
         const newStatus = e.target.value;
-        await updateDoc(doc(db, "denuncias", statusId), { estatusSeguimiento: newStatus });
+        const modState = newStatus === "Archivada" ? "archivada" : "aprobada";
+        await updateDoc(doc(db, "denuncias", statusId), {
+          estatusSeguimiento: newStatus,
+          estadoModeracion: modState,
+          ...(modState === "archivada" ? { archivedAt: Date.now() } : {})
+        });
         await loadAllData();
         showToast(`🏷️ Estatus actualizado a: ${newStatus}`);
       }
@@ -2363,7 +3054,7 @@
     });
 
     // =========================================================================
-    // 10. MODO EDITOR TOTAL + LOGO PNG TRANSPARENTE + STICKERS SINCRONIZADOS
+    // 12. MODO EDITOR TOTAL + LOGO PNG + STICKERS (SOLO TABLET/ESCRITORIO)
     // =========================================================================
     function syncStickersLayerHeight() {
       const layer = document.getElementById("stickersLayer");
@@ -2380,7 +3071,7 @@
       });
       syncStickersLayerHeight();
       if (active) {
-        showToast("🎨 Modo Editor activo: edita textos, arrastra tu logo PNG o mueve/crea stickers");
+        showToast("🎨 Modo Editor activo: edita textos, mueve stickers (tablet/PC) o fija posiciones de Polaroids");
       }
     }
 
@@ -2480,7 +3171,7 @@
 
       renderStickers();
       const ok = await persistDesignConfig();
-      if (ok) showToast("🏷️ Sticker agregado. Arrástralo a los márgenes o donde quieras.");
+      if (ok) showToast("🏷️ Sticker agregado (visible en tablet y escritorio).");
     });
 
     const stickerImgInput = document.getElementById("stickerImageFileInput");
@@ -2511,7 +3202,7 @@
       e.target.value = "";
       renderStickers();
       const ok = await persistDesignConfig();
-      if (ok) showToast("🖼️ Recorte agregado. Arrástralo a los márgenes o ajústale el tamaño.");
+      if (ok) showToast("🖼️ Recorte agregado (visible en tablet y escritorio).");
     });
 
     function computeStickerLeftPx(stk, elWidth = 160) {
@@ -2526,8 +3217,18 @@
     }
 
     function repositionAllStickers() {
+      const layer = document.getElementById("stickersLayer");
+      if (!layer) return;
+      if (!isTabletOrDesktop()) {
+        layer.innerHTML = "";
+        return;
+      }
       syncStickersLayerHeight();
       const list = state.designConfig.stickersList || [];
+      if (layer.children.length === 0 && list.length > 0) {
+        renderStickers();
+        return;
+      }
       document.querySelectorAll(".notebook-sticker").forEach(el => {
         const id = el.getAttribute("data-sticker-id");
         const stk = list.find(s => s.id === id);
@@ -2539,10 +3240,16 @@
     }
 
     function renderStickers() {
-      syncStickersLayerHeight();
       const layer = document.getElementById("stickersLayer");
       const list = state.designConfig.stickersList || [];
       document.getElementById("stickerCounterLabel").textContent = list.length;
+
+      if (!isTabletOrDesktop()) {
+        layer.innerHTML = "";
+        return;
+      }
+
+      syncStickersLayerHeight();
 
       layer.innerHTML = list.map(stk => {
         const inner = stk.type === "image"
@@ -2585,7 +3292,12 @@
       bindStickerPhysicsAndDrag();
     }
 
-    window.addEventListener("resize", repositionAllStickers);
+    window.addEventListener("resize", () => {
+      repositionAllStickers();
+      if (document.getElementById("tab-polaroids").classList.contains("active")) {
+        renderPolaroidsBoard();
+      }
+    });
 
     document.getElementById("stickersLayer").addEventListener("click", async (e) => {
       const delId = e.target.getAttribute("data-stk-del");
