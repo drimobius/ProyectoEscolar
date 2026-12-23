@@ -778,7 +778,7 @@
 
     .dvd-chapters {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -797,12 +797,36 @@
       font-size: 16px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+    }
+
+    .chapter-item-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
     }
 
     .chapter-item.active, .chapter-item:hover {
       border-color: #39ff14;
       color: #39ff14;
+    }
+
+    .chapter-del-btn {
+      background: #d91e2a;
+      color: #fff;
+      border: 1.5px solid #fff;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chapter-del-btn:hover {
+      background: #ff2a3c;
     }
 
     /* ===================================================================== */
@@ -1474,9 +1498,9 @@
           <button type="submit" class="btn btn-red">📌 Publicar en el muro</button>
         </form>
 
-        <!-- 4. Agregar video de YouTube a DVD -->
-        <h3>📀 Agregar link de YouTube a la Videoteca DVD</h3>
-        <form id="addDvdVideoForm" class="sketch-box">
+        <!-- 4. Agregar y administrar videos de YouTube en DVD -->
+        <h3>📀 Videoteca DVD — Agregar o eliminar capítulos</h3>
+        <form id="addDvdVideoForm" class="sketch-box" style="margin-bottom:16px;">
           <div class="form-grid">
             <div class="form-group">
               <label for="dvdVideoTitle">Título del capítulo</label>
@@ -1497,6 +1521,8 @@
           </div>
           <button type="submit" class="btn btn-yellow">➕ Guardar enlace en el DVD</button>
         </form>
+
+        <div id="adminDvdManageList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </div>
   </div>
@@ -1540,7 +1566,6 @@
     const WEB3FORMS_ACCESS_KEY = "ed61a08f-778d-4238-a5b6-b0f53ea52d6c";
     const MAX_STICKERS = 12;
 
-    // Logo transparente por defecto (estilo manuscrito "proyecto escolar" en rojo con sombra negra)
     const DEFAULT_LOGO_SVG_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" width="320" height="185">
         <g font-family="Comic Sans MS, Chalkboard SE, Bradley Hand, cursive" font-weight="700" text-anchor="middle">
@@ -1560,13 +1585,13 @@
     // 2. CATÁLOGO BASE DE VIDEOS Y STICKERS POR DEFECTO
     // =========================================================================
     const DEFAULT_VIDEOS = [
-      { id: "v1", year: "2026", title: "Final Liga MX: Chivas vs. Cruz Azul | Proyecto Escolar", youtubeId: "FkbsW135Elk" },
-      { id: "v2", year: "2026", title: "Senado 2 | Proyecto Escolar", youtubeId: "09SHGjbRUR0" },
-      { id: "v3", year: "2026", title: "Zona MACO 2: ¿Quién decide quién es artista? | Proyecto Escolar", youtubeId: "EMrPE3dsFPE" },
-      { id: "v4", year: "2026", title: "México vs. Corea del Sur | Proyecto Escolar", youtubeId: "0Pq2NsnARxo" },
-      { id: "v5", year: "2026", title: "BTS en México | Proyecto Escolar", youtubeId: "2PcHYHsZk-c" },
-      { id: "v6", year: "2025", title: "Entrevista especial: ¿Quién es Proyecto Escolar?", youtubeId: "7yRpis7oRnk" },
-      { id: "v7", year: "2024", title: "Periodismo, redes sociales y censura política", youtubeId: "UTaXB8PzKb4" }
+      { id: "v1", isDefault: true, year: "2026", title: "Final Liga MX: Chivas vs. Cruz Azul | Proyecto Escolar", youtubeId: "FkbsW135Elk" },
+      { id: "v2", isDefault: true, year: "2026", title: "Senado 2 | Proyecto Escolar", youtubeId: "09SHGjbRUR0" },
+      { id: "v3", isDefault: true, year: "2026", title: "Zona MACO 2: ¿Quién decide quién es artista? | Proyecto Escolar", youtubeId: "EMrPE3dsFPE" },
+      { id: "v4", isDefault: true, year: "2026", title: "México vs. Corea del Sur | Proyecto Escolar", youtubeId: "0Pq2NsnARxo" },
+      { id: "v5", isDefault: true, year: "2026", title: "BTS en México | Proyecto Escolar", youtubeId: "2PcHYHsZk-c" },
+      { id: "v6", isDefault: true, year: "2025", title: "Entrevista especial: ¿Quién es Proyecto Escolar?", youtubeId: "7yRpis7oRnk" },
+      { id: "v7", isDefault: true, year: "2024", title: "Periodismo, redes sociales y censura política", youtubeId: "UTaXB8PzKb4" }
     ];
 
     const DEFAULT_STICKERS = [
@@ -1591,15 +1616,15 @@
         logoImg: "",
         bannerImg: "",
         texts: {},
-        stickersList: []
+        stickersList: [],
+        hiddenDefaultVideos: []
       }
     };
 
-    // Inicializamos el logo por defecto inmediatamente sin recuadro
     document.getElementById("siteLogoImg").src = DEFAULT_LOGO_SVG_DATA_URI;
 
     // =========================================================================
-    // 3. UTILIDADES (INCLUYE COMPRESIÓN TRANSPARENTE PNG PARA LOGO Y STICKERS)
+    // 3. UTILIDADES
     // =========================================================================
     function showToast(msg) {
       const box = document.getElementById("toastBox");
@@ -1684,14 +1709,17 @@
             logoImg: data.logoImg || "",
             bannerImg: data.bannerImg || "",
             texts: data.texts || {},
-            stickersList: Array.isArray(data.stickersList) ? data.stickersList : [...DEFAULT_STICKERS]
+            stickersList: Array.isArray(data.stickersList) ? data.stickersList : [...DEFAULT_STICKERS],
+            hiddenDefaultVideos: Array.isArray(data.hiddenDefaultVideos) ? data.hiddenDefaultVideos : []
           };
         } else {
           state.designConfig.stickersList = [...DEFAULT_STICKERS];
+          state.designConfig.hiddenDefaultVideos = [];
         }
       } catch (err) {
         console.warn("No se pudo leer config/diseno:", err);
         state.designConfig.stickersList = [...DEFAULT_STICKERS];
+        state.designConfig.hiddenDefaultVideos = [];
       }
 
       applyDesignConfig();
@@ -1712,8 +1740,11 @@
 
       try {
         const vidSnap = await getDocs(collection(db, "videos"));
-        const remoteVideos = vidSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        state.videos = [...DEFAULT_VIDEOS, ...remoteVideos];
+        const remoteVideos = vidSnap.docs.map(d => ({ id: d.id, isDefault: false, ...d.data() }));
+        const visibleDefaults = DEFAULT_VIDEOS.filter(
+          v => !(state.designConfig.hiddenDefaultVideos || []).includes(v.id)
+        );
+        state.videos = [...visibleDefaults, ...remoteVideos];
       } catch (err) {
         console.warn("Error leyendo videos:", err);
       }
@@ -1856,12 +1887,37 @@
       document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${first.youtubeId}`;
 
       container.innerHTML = list.map((vid, idx) => `
-        <button class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${vid.youtubeId}" type="button">
-          <span>▶ ${idx + 1}.</span>
-          <span>${escapeHtml(vid.title)}</span>
-        </button>
+        <div class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${vid.youtubeId}" role="button" tabindex="0">
+          <span class="chapter-item-label">
+            <span>▶ ${idx + 1}.</span>
+            <span>${escapeHtml(vid.title)}</span>
+          </span>
+          ${state.isAdmin ? `<button type="button" class="chapter-del-btn" data-delete-video-id="${vid.id}" title="Eliminar capítulo">🗑️</button>` : ""}
+        </div>
       `).join("");
       syncStickersLayerHeight();
+    }
+
+    async function deleteDvdVideoById(videoId) {
+      const target = state.videos.find(v => v.id === videoId);
+      if (!target) return;
+      if (!confirm(`¿Eliminar el capítulo "${target.title}" del DVD ${target.year}?`)) return;
+
+      try {
+        if (target.isDefault) {
+          const hidden = new Set(state.designConfig.hiddenDefaultVideos || []);
+          hidden.add(videoId);
+          state.designConfig.hiddenDefaultVideos = Array.from(hidden);
+          await persistDesignConfig();
+        } else {
+          await deleteDoc(doc(db, "videos", videoId));
+        }
+        await loadAllData();
+        showToast("🗑️ Capítulo eliminado de la videoteca DVD");
+      } catch (err) {
+        console.error("Error eliminando video:", err);
+        showToast("❌ No se pudo eliminar el capítulo");
+      }
     }
 
     // =========================================================================
@@ -1950,6 +2006,13 @@
     // 7. VOTOS, REACCIONES, COMPARTIR Y CONTACTO
     // =========================================================================
     document.addEventListener("click", async (e) => {
+      const delVidId = e.target.closest("[data-delete-video-id]")?.getAttribute("data-delete-video-id");
+      if (delVidId) {
+        e.stopPropagation();
+        await deleteDvdVideoById(delVidId);
+        return;
+      }
+
       const voteDenId = e.target.closest("[data-vote-denuncia]")?.getAttribute("data-vote-denuncia");
       if (voteDenId) {
         const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
@@ -2108,6 +2171,7 @@
       document.getElementById("quickNewPostBtn").style.display = isLoggedIn ? "inline-flex" : "none";
       document.getElementById("openAddVideoModalBtn").style.display = isLoggedIn ? "inline-flex" : "none";
       document.getElementById("adminUserLabel").textContent = `🔓 Conectado como ${label}`;
+      renderDvdChapters(state.selectedDvdYear);
       if (isLoggedIn) renderAdminLists();
     }
 
@@ -2171,6 +2235,17 @@
           </select>
         </div>
       `).join("");
+
+      const dvdManageBox = document.getElementById("adminDvdManageList");
+      const sortedVideos = [...state.videos].sort((a, b) => Number(b.year) - Number(a.year));
+      dvdManageBox.innerHTML = sortedVideos.length === 0
+        ? `<p style="color:var(--ink-muted);">No hay capítulos cargados en los DVDs.</p>`
+        : sortedVideos.map(v => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px; background:var(--bg-paper);">
+            <span><strong>[${escapeHtml(v.year)}]</strong> ${escapeHtml(v.title)}</span>
+            <button type="button" class="btn btn-sm btn-red" data-delete-video-id="${v.id}">🗑️ Eliminar</button>
+          </div>
+        `).join("");
     }
 
     document.getElementById("adminDashboardView").addEventListener("click", async (e) => {
@@ -2333,7 +2408,6 @@
     });
 
     async function updateSiteLogoImage(file) {
-      // keepTransparency = true conserva formato PNG transparente en Base64
       const pngBase64 = await compressImageStripExif(file, 420, 0.85, true);
       state.designConfig.logoImg = pngBase64;
       applyDesignConfig();
