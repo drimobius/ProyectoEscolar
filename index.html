@@ -6,9 +6,10 @@
   <title>Incomoda a un Político | Proyecto Escolar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
   <style>
     :root {
+      --font-main: 'Calibri Light', 'Calibri', 'Carlito', 'Segoe UI', system-ui, -apple-system, sans-serif;
       --bg-paper: #fcfbf7;
       --grid-line: rgba(140, 165, 195, 0.28);
       --margin-line: rgba(220, 53, 69, 0.38);
@@ -55,9 +56,10 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: 'Patrick Hand', cursive, sans-serif;
+      font-family: var(--font-main);
+      font-weight: 300;
       font-size: 18px;
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--ink-main);
       background-color: var(--bg-paper);
       background-image:
@@ -90,9 +92,14 @@
     }
 
     h1, h2, h3, .marker-font {
-      font-family: 'Permanent Marker', cursive;
-      letter-spacing: 0.5px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      letter-spacing: 0.2px;
       margin-top: 0;
+    }
+
+    strong, b {
+      font-weight: 700;
     }
 
     .sketch-box {
@@ -129,8 +136,8 @@
     }
 
     .btn {
-      font-family: 'Patrick Hand', cursive;
-      font-size: 18px;
+      font-family: var(--font-main);
+      font-size: 17px;
       font-weight: 700;
       min-height: 44px;
       padding: 8px 16px;
@@ -185,7 +192,7 @@
     }
 
     .btn-sm {
-      font-size: 16px;
+      font-size: 15px;
       min-height: 38px;
       padding: 5px 12px;
     }
@@ -222,7 +229,6 @@
       align-items: center;
     }
 
-    /* Textos editables cuando Modo Editor está activo */
     body.visual-edit-active [data-editable-id] {
       outline: 2.5px dashed #39ff14;
       outline-offset: 3px;
@@ -236,7 +242,7 @@
       background: rgba(255, 233, 98, 0.22);
     }
 
-    /* Header & Logo */
+    /* Header & Logo Transparente Arrastrable */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -251,61 +257,74 @@
     .brand-lockup {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
 
-    .pe-logo-box {
+    .pe-logo-slot {
+      position: relative;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 16px;
-      border: 2.5px solid var(--ink-main);
-      border-radius: 18px 220px 15px 240px / 225px 15px 235px 18px;
-      background: var(--card-bg);
-      box-shadow: var(--shadow-ink);
-      transform: rotate(-1.5deg);
       flex-shrink: 0;
+      min-width: 148px;
+      max-width: 215px;
+      transition: transform 0.15s ease, filter 0.25s ease;
     }
 
-    .pe-logo-word {
-      font-family: 'Caveat', cursive;
+    .pe-logo-slot img {
+      display: block;
+      max-width: 195px;
+      max-height: 112px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      transition: filter 0.25s ease;
+    }
+
+    body.dark-mode .pe-logo-slot img {
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.92)) drop-shadow(0 0 10px rgba(255, 42, 60, 0.55));
+    }
+
+    body.visual-edit-active .pe-logo-slot {
+      border: 2.5px dashed #39ff14;
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(57, 255, 20, 0.08);
+      cursor: pointer;
+    }
+
+    .logo-drop-hint {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
       font-weight: 700;
-      font-size: 34px;
-      line-height: 0.88;
-      color: #e11d2a;
-      text-shadow: 2px 2px 0px #111111, -1px -1px 0px #111111;
-      letter-spacing: -0.5px;
+      text-align: center;
+      color: var(--ink-main);
+      background: var(--accent-yellow);
+      border: 1.5px solid var(--ink-main);
+      border-radius: 6px;
+      padding: 3px 6px;
+      line-height: 1.2;
     }
 
-    body.dark-mode .pe-logo-word {
-      color: #ff2a3c;
-      text-shadow: 0 0 10px rgba(255, 42, 60, 0.75), 2px 2px 0px #000;
-    }
-
-    .neon-handle {
-      font-family: 'Permanent Marker', cursive;
-      font-size: 13px;
-      margin-top: 4px;
-      color: var(--ink-muted);
-      letter-spacing: 0.6px;
-    }
-
-    body.dark-mode .neon-handle {
-      color: #39ff14;
-      text-shadow: 0 0 6px #39ff14, 2px 0 0 #00bfff;
+    body.visual-edit-active .logo-drop-hint {
+      display: block;
     }
 
     .header-titles h1 {
       font-size: clamp(24px, 3.6vw, 38px);
       margin-bottom: 2px;
       line-height: 1.08;
+      text-transform: uppercase;
     }
 
     .header-titles p {
       margin: 0;
       color: var(--ink-muted);
       font-size: 17px;
+      font-weight: 300;
     }
 
     .header-actions {
@@ -345,8 +364,9 @@
     }
 
     .tab-btn {
-      font-family: 'Permanent Marker', cursive;
-      font-size: 15px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 16px;
       min-height: 44px;
       padding: 10px 16px;
       border: 2.5px solid var(--ink-main);
@@ -403,14 +423,15 @@
 
     label {
       font-weight: 700;
-      font-size: 18px;
+      font-size: 17px;
     }
 
     .req-badge {
       background: var(--accent-red);
       color: #fff;
       font-size: 12px;
-      padding: 1px 7px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 8px;
       margin-left: 6px;
       vertical-align: middle;
@@ -423,8 +444,9 @@
     input[type="file"],
     select,
     textarea {
-      font-family: 'Patrick Hand', cursive;
-      font-size: 18px;
+      font-family: var(--font-main);
+      font-weight: 300;
+      font-size: 17px;
       padding: 10px 12px;
       border: 2.5px solid var(--ink-main);
       border-radius: 12px 220px 10px 230px / 225px 12px 235px 10px;
@@ -487,6 +509,7 @@
       border-radius: 12px;
       padding: 12px 14px;
       font-size: 16px;
+      font-weight: 300;
       margin-bottom: 14px;
     }
 
@@ -526,7 +549,8 @@
 
     .status-stamp {
       display: inline-block;
-      font-family: 'Permanent Marker', cursive;
+      font-family: var(--font-main);
+      font-weight: 700;
       font-size: 12px;
       padding: 3px 10px;
       border: 2.5px solid currentColor;
@@ -594,8 +618,8 @@
 
     .signature-tag {
       display: inline-block;
-      font-family: 'Caveat', cursive;
-      font-size: 24px;
+      font-family: var(--font-main);
+      font-size: 18px;
       font-weight: 700;
       color: var(--accent-red);
       transform: rotate(-1deg);
@@ -697,7 +721,8 @@
     .dvd-top-strip {
       background: #e11d2a;
       color: #fff;
-      font-family: 'Permanent Marker', cursive;
+      font-family: var(--font-main);
+      font-weight: 700;
       font-size: 11px;
       padding: 2px 7px;
       border-radius: 3px;
@@ -706,8 +731,9 @@
     }
 
     .dvd-year-title {
-      font-family: 'Permanent Marker', cursive;
-      font-size: 30px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 32px;
       color: #ffffff;
       margin: 4px 0;
       text-shadow: 2px 2px 0 #e11d2a;
@@ -766,8 +792,9 @@
       border-radius: 8px;
       text-align: left;
       cursor: pointer;
-      font-family: 'Patrick Hand', cursive;
-      font-size: 17px;
+      font-family: var(--font-main);
+      font-weight: 300;
+      font-size: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -779,7 +806,7 @@
     }
 
     /* ===================================================================== */
-    /* STICKERS INTERACTIVOS (CAPA GLOBAL POR ENCIMA DE FORMULARIOS Y MURO)  */
+    /* STICKERS INTERACTIVOS (ÚNICO ELEMENTO QUE CONSERVA PERMANENT MARKER)  */
     /* ===================================================================== */
     #stickersLayer {
       position: absolute;
@@ -873,7 +900,7 @@
       border-radius: 12px;
       background: rgba(217, 30, 42, 0.08);
       text-align: center;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -914,8 +941,9 @@
       border: 2px solid #141414;
       border-radius: 10px;
       padding: 5px 10px;
+      font-family: var(--font-main);
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
       box-shadow: 2px 2px 0 #141414;
       z-index: 1;
@@ -1007,12 +1035,9 @@
         gap: 12px;
       }
 
-      .pe-logo-box {
-        padding: 6px 12px;
-      }
-
-      .pe-logo-word {
-        font-size: 28px;
+      .pe-logo-slot img {
+        max-width: 155px;
+        max-height: 92px;
       }
 
       .header-actions {
@@ -1039,7 +1064,7 @@
 
       .tab-btn {
         flex: 0 0 auto;
-        font-size: 14px;
+        font-size: 15px;
         padding: 9px 14px;
       }
 
@@ -1087,7 +1112,7 @@
     <div id="editorFloatingBar" class="editor-floating-bar">
       <div>
         <strong>🎨 MODO EDITOR ACTIVO</strong>
-        <small style="display:block; color:#a8a8b3;">Haz clic en cualquier texto para editarlo o mueve/crea stickers hacia los márgenes (<span id="stickerCounterLabel">0</span>/12).</small>
+        <small style="display:block; color:#a8a8b3;">Haz clic en cualquier texto para editarlo, arrastra un logo PNG al encabezado o mueve/crea stickers (<span id="stickerCounterLabel">0</span>/12).</small>
       </div>
       <div class="editor-bar-actions">
         <button id="addTextStickerBtn" class="btn btn-sm btn-yellow" type="button">➕ Sticker Texto</button>
@@ -1102,11 +1127,13 @@
     <!-- ENCABEZADO -->
     <header>
       <div class="brand-lockup">
-        <div class="pe-logo-box" title="Proyecto Escolar">
-          <span class="pe-logo-word" data-editable-id="logo-top">proyecto</span>
-          <span class="pe-logo-word" data-editable-id="logo-bottom">escolar</span>
-          <span class="neon-handle" data-editable-id="logo-handle">@proyectoescolar_</span>
+        <!-- LOGO TRANSPARENTE ARRASTRABLE (BASE64 PNG) -->
+        <div id="logoDropzone" class="pe-logo-slot" title="Proyecto Escolar">
+          <img id="siteLogoImg" alt="Proyecto Escolar" />
+          <span class="logo-drop-hint">🖼️ Arrastra o toca aquí para subir logo PNG</span>
+          <input type="file" id="logoFileInput" accept="image/png,image/webp,image/svg+xml,image/*" style="display:none;" />
         </div>
+
         <div class="header-titles">
           <h1 data-editable-id="site-title">INCOMODA A UN POLÍTICO</h1>
           <p data-editable-id="site-subtitle">Buzón ciudadano de denuncias, archivo editorial y videoteca de Proyecto Escolar</p>
@@ -1192,7 +1219,7 @@
       <!-- MURO PÚBLICO DE DENUNCIAS -->
       <div class="wall-toolbar">
         <div>
-          <strong style="font-size: 21px;" data-editable-id="wall-heading">🧱 Muro Público de Denuncias</strong>
+          <strong style="font-size: 20px;" data-editable-id="wall-heading">🧱 Muro Público de Denuncias</strong>
           <span id="denunciasCountBadge" style="margin-left: 8px; color: var(--ink-muted);">(0 publicadas)</span>
         </div>
 
@@ -1513,6 +1540,18 @@
     const WEB3FORMS_ACCESS_KEY = "ed61a08f-778d-4238-a5b6-b0f53ea52d6c";
     const MAX_STICKERS = 12;
 
+    // Logo transparente por defecto (estilo manuscrito "proyecto escolar" en rojo con sombra negra)
+    const DEFAULT_LOGO_SVG_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" width="320" height="185">
+        <g font-family="Comic Sans MS, Chalkboard SE, Bradley Hand, cursive" font-weight="700" text-anchor="middle">
+          <text x="163" y="83" font-size="68" fill="#111111" letter-spacing="-2">proyecto</text>
+          <text x="160" y="80" font-size="68" fill="#e11d2a" stroke="#111111" stroke-width="2" paint-order="stroke" letter-spacing="-2">proyecto</text>
+          <text x="163" y="153" font-size="68" fill="#111111" letter-spacing="-1">escolar</text>
+          <text x="160" y="150" font-size="68" fill="#e11d2a" stroke="#111111" stroke-width="2" paint-order="stroke" letter-spacing="-1">escolar</text>
+        </g>
+      </svg>
+    `);
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
@@ -1549,14 +1588,18 @@
       isAdmin: false,
       visualEditMode: false,
       designConfig: {
+        logoImg: "",
         bannerImg: "",
         texts: {},
         stickersList: []
       }
     };
 
+    // Inicializamos el logo por defecto inmediatamente sin recuadro
+    document.getElementById("siteLogoImg").src = DEFAULT_LOGO_SVG_DATA_URI;
+
     // =========================================================================
-    // 3. UTILIDADES
+    // 3. UTILIDADES (INCLUYE COMPRESIÓN TRANSPARENTE PNG PARA LOGO Y STICKERS)
     // =========================================================================
     function showToast(msg) {
       const box = document.getElementById("toastBox");
@@ -1566,7 +1609,7 @@
       box._timer = setTimeout(() => { box.style.display = "none"; }, 3600);
     }
 
-    function compressImageStripExif(file, maxWidth = 960, quality = 0.7) {
+    function compressImageStripExif(file, maxWidth = 960, quality = 0.7, keepTransparency = false) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1582,8 +1625,10 @@
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
-            const base64 = canvas.toDataURL("image/webp", quality);
+            const mimeType = keepTransparency ? "image/png" : "image/webp";
+            const base64 = keepTransparency ? canvas.toDataURL(mimeType) : canvas.toDataURL(mimeType, quality);
             resolve(base64);
           };
           img.onerror = reject;
@@ -1628,7 +1673,7 @@
     }
 
     // =========================================================================
-    // 4. CARGA DESDE CLOUD FIRESTORE (SIN PARPADEO DE STICKERS POR DEFECTO)
+    // 4. CARGA DESDE CLOUD FIRESTORE
     // =========================================================================
     async function loadAllData() {
       try {
@@ -1636,6 +1681,7 @@
         if (designSnap.exists()) {
           const data = designSnap.data();
           state.designConfig = {
+            logoImg: data.logoImg || "",
             bannerImg: data.bannerImg || "",
             texts: data.texts || {},
             stickersList: Array.isArray(data.stickersList) ? data.stickersList : [...DEFAULT_STICKERS]
@@ -1713,7 +1759,7 @@
       document.getElementById("denunciasCountBadge").textContent = `(${list.length} publicadas)`;
 
       if (list.length === 0) {
-        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una!</div>`;
+        grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una arriba!</div>`;
         syncStickersLayerHeight();
         return;
       }
@@ -1831,7 +1877,7 @@
       preview.innerHTML = "Procesando y limpiando metadatos GPS...";
 
       for (const file of files) {
-        const cleanBase64 = await compressImageStripExif(file, 960, 0.7);
+        const cleanBase64 = await compressImageStripExif(file, 960, 0.7, false);
         state.selectedPhotosBase64.push(cleanBase64);
       }
 
@@ -2158,7 +2204,7 @@
       const imgFile = document.getElementById("blogImgInput").files[0];
       let imgBase64 = "";
       if (imgFile) {
-        imgBase64 = await compressImageStripExif(imgFile, 1080, 0.75);
+        imgBase64 = await compressImageStripExif(imgFile, 1080, 0.75, false);
       }
 
       const newPost = {
@@ -2201,7 +2247,7 @@
     });
 
     // =========================================================================
-    // 10. MODO EDITOR TOTAL + STICKERS CON ALTURA SINCRONIZADA Y Z-INDEX ALTO
+    // 10. MODO EDITOR TOTAL + LOGO PNG TRANSPARENTE + STICKERS SINCRONIZADOS
     // =========================================================================
     function syncStickersLayerHeight() {
       const layer = document.getElementById("stickersLayer");
@@ -2218,7 +2264,7 @@
       });
       syncStickersLayerHeight();
       if (active) {
-        showToast("🎨 Modo Editor activo: edita textos o mueve/crea stickers hacia los márgenes");
+        showToast("🎨 Modo Editor activo: edita textos, arrastra tu logo PNG o mueve/crea stickers");
       }
     }
 
@@ -2241,7 +2287,7 @@
       });
       state.designConfig.texts = updatedTexts;
       const ok = await persistDesignConfig();
-      if (ok) showToast("💾 ¡Textos, banner y stickers guardados en vivo!");
+      if (ok) showToast("💾 ¡Logo, textos, banner y stickers guardados en vivo!");
     });
 
     document.getElementById("resetTextsBtn").addEventListener("click", async () => {
@@ -2254,6 +2300,46 @@
       await persistDesignConfig();
       showToast("↩️ Textos originales restaurados");
     });
+
+    // Drag & Drop del Logo PNG transparente
+    const logoDropzone = document.getElementById("logoDropzone");
+    const logoFileInput = document.getElementById("logoFileInput");
+
+    logoDropzone.addEventListener("click", () => {
+      if (state.visualEditMode) logoFileInput.click();
+    });
+    logoDropzone.addEventListener("dragover", (e) => {
+      if (!state.visualEditMode) return;
+      e.preventDefault();
+      logoDropzone.style.background = "rgba(57, 255, 20, 0.25)";
+    });
+    logoDropzone.addEventListener("dragleave", () => {
+      logoDropzone.style.background = "";
+    });
+    logoDropzone.addEventListener("drop", async (e) => {
+      if (!state.visualEditMode) return;
+      e.preventDefault();
+      logoDropzone.style.background = "";
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith("image/")) {
+        await updateSiteLogoImage(file);
+      }
+    });
+    logoFileInput.addEventListener("change", async (e) => {
+      if (e.target.files[0]) {
+        await updateSiteLogoImage(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    async function updateSiteLogoImage(file) {
+      // keepTransparency = true conserva formato PNG transparente en Base64
+      const pngBase64 = await compressImageStripExif(file, 420, 0.85, true);
+      state.designConfig.logoImg = pngBase64;
+      applyDesignConfig();
+      const ok = await persistDesignConfig();
+      if (ok) showToast("🖼️ Logo PNG transparente actualizado en vivo");
+    }
 
     document.getElementById("addTextStickerBtn").addEventListener("click", async () => {
       if (state.designConfig.stickersList.length >= MAX_STICKERS) {
@@ -2294,7 +2380,7 @@
     stickerImgInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const base64 = await compressImageStripExif(file, 260, 0.65);
+      const base64 = await compressImageStripExif(file, 260, 0.65, false);
       const randomRot = Math.floor(Math.random() * 9) - 4;
 
       state.designConfig.stickersList.push({
@@ -2515,7 +2601,7 @@
     });
 
     async function updateBannerImage(file) {
-      const base64 = await compressImageStripExif(file, 960, 0.72);
+      const base64 = await compressImageStripExif(file, 960, 0.72, false);
       state.designConfig.bannerImg = base64;
       applyDesignConfig();
       await persistDesignConfig();
@@ -2523,6 +2609,9 @@
     }
 
     function applyDesignConfig() {
+      const logoImgEl = document.getElementById("siteLogoImg");
+      logoImgEl.src = state.designConfig.logoImg || DEFAULT_LOGO_SVG_DATA_URI;
+
       const bannerImg = document.getElementById("customBannerImg");
       if (state.designConfig.bannerImg) {
         bannerImg.src = state.designConfig.bannerImg;
