@@ -779,33 +779,32 @@
     }
 
     /* ===================================================================== */
-    /* STICKERS INTERACTIVOS (CAPA GLOBAL SIN RECORTE DE ALTURA)             */
+    /* STICKERS INTERACTIVOS (CAPA GLOBAL POR ENCIMA DE FORMULARIOS Y MURO)  */
     /* ===================================================================== */
     #stickersLayer {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
-      min-height: 100vh;
+      height: 100%;
       pointer-events: none;
-      overflow-x: clip;
-      z-index: 35;
+      z-index: 80;
     }
 
     .notebook-sticker {
       position: absolute;
       pointer-events: auto;
-      z-index: 35;
+      z-index: 80;
       cursor: grab;
       user-select: none;
       touch-action: none;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      will-change: left, top;
+      transition: box-shadow 0.12s ease;
     }
 
     .notebook-sticker:active {
       cursor: grabbing;
-      transform: scale(1.06) !important;
-      z-index: 60;
+      z-index: 85;
     }
 
     .sticker-text-pill {
@@ -845,7 +844,7 @@
       border-radius: 8px;
       padding: 2px 5px;
       gap: 4px;
-      z-index: 70;
+      z-index: 88;
     }
 
     body.visual-edit-active .notebook-sticker {
@@ -1080,7 +1079,7 @@
 </head>
 <body>
 
-  <!-- Capa global de stickers (permite colocarlos en los márgenes exteriores en escritorio) -->
+  <!-- Capa global de stickers -->
   <div id="stickersLayer"></div>
 
   <div class="container" id="notebookCanvas">
@@ -1541,7 +1540,6 @@
       ORIGINAL_TEXTS[el.getAttribute("data-editable-id")] = el.innerHTML;
     });
 
-    // Iniciamos stickersList vacío para que NO parpadeen los por defecto antes de leer Firestore
     let state = {
       denuncias: [],
       blog: [],
@@ -1633,7 +1631,6 @@
     // 4. CARGA DESDE CLOUD FIRESTORE (SIN PARPADEO DE STICKERS POR DEFECTO)
     // =========================================================================
     async function loadAllData() {
-      // 1. Cargar diseño y stickers PRIMERO desde Firestore
       try {
         const designSnap = await getDoc(doc(db, "config", "diseno"));
         if (designSnap.exists()) {
@@ -1651,10 +1648,8 @@
         state.designConfig.stickersList = [...DEFAULT_STICKERS];
       }
 
-      // Pintar diseño real guardado inmediatamente
       applyDesignConfig();
 
-      // 2. Cargar denuncias, blog y videos de forma aislada
       try {
         const denSnap = await getDocs(collection(db, "denuncias"));
         state.denuncias = denSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1719,6 +1714,7 @@
 
       if (list.length === 0) {
         grid.innerHTML = `<div class="sketch-box" style="grid-column:1/-1; text-align:center;">Aún no hay denuncias aprobadas en el muro. ¡Sé el primero en subir una arriba!</div>`;
+        syncStickersLayerHeight();
         return;
       }
 
@@ -1735,8 +1731,7 @@
                 <span class="status-stamp ${getStampClass(item.estatusSeguimiento)}">${item.estatusSeguimiento || "Recibida"}</span>
                 ${item.ubicacion ? `<small style="color:var(--ink-muted);">📍 ${escapeHtml(item.ubicacion)}</small>` : ""}
               </div>
-              <h3 style="margin-bottom:4px; color:var(--accent-red);">${escapeHtml(item.politico)}</h3>
-              ${item.titulo ? `<strong style="display:block; margin-bottom:6px;">${escapeHtml(item.titulo)}</strong>` : ""}
+              <h3 style="margin-bottom:4px; color:var(--accent-red);">${escapeHtml(item.politico)}</h3>${item.titulo ? `<strong style="display:block; margin-bottom:6px;">${escapeHtml(item.titulo)}</strong>` : ""}
               ${item.descripcion ? `<p style="margin:0 0 8px;">${escapeHtml(item.descripcion)}</p>` : ""}
               ${photosHtml}
             </div>
@@ -1750,6 +1745,7 @@
           </article>
         `;
       }).join("");
+      syncStickersLayerHeight();
     }
 
     function renderBlogFeed() {
@@ -1759,6 +1755,7 @@
 
       if (sorted.length === 0) {
         container.innerHTML = `<div class="sketch-box-alt" style="text-align:center;">Aún no hay publicaciones editoriales. Entra al panel de administrador para escribir la primera.</div>`;
+        syncStickersLayerHeight();
         return;
       }
 
@@ -1770,775 +1767,4 @@
             <div class="tape"></div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
               <span class="signature-tag">✍️ ${escapeHtml(post.firma || "Redacción Proyecto Escolar")}</span>
-              <small style="color:var(--ink-muted);">${new Date(post.createdAt || Date.now()).toLocaleDateString("es-MX")}</small>
-            </div>
-            <h3 style="margin-bottom:8px;">${escapeHtml(post.titulo)}</h3>
-            <p style="white-space:pre-line; margin-top:0;">${escapeHtml(post.cuerpo)}</p>
-            ${post.imagen ? `<img src="${post.imagen}" class="blog-post-img" alt="Imagen del post" data-zoom="${post.imagen}" />` : ""}
-            ${post.link ? `<p><a href="${escapeHtml(post.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-yellow">🔗 Ver enlace adjunto</a></p>` : ""}
-
-            <div class="card-footer" style="flex-wrap:wrap;">
-              <div class="reactions-bar">
-                <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-blog="${post.id}" type="button">
-                  👍 Votar (${post.votos || 0})
-                </button>
-                ${["🔥", "😡", "👏", "👀"].map(emoji => `
-                  <button class="btn btn-sm" data-react-blog="${post.id}" data-emoji="${emoji}" type="button">
-                    ${emoji} ${rx[emoji] || 0}
-                  </button>
-                `).join("")}
-              </div>
-              <button class="btn btn-sm" data-share-title="${escapeHtml(post.titulo)}" type="button">📤 Compartir</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function renderDvdChapters(year) {
-      state.selectedDvdYear = year;
-      document.getElementById("dvdSelectedHeader").textContent = `💿 DISCO INSERTADO: TEMPORADA ${year}`;
-      const list = state.videos.filter(v => String(v.year) === String(year));
-      const container = document.getElementById("dvdChaptersList");
-
-      if (list.length === 0) {
-        container.innerHTML = `<p style="color:#a8a8b3;">Aún no hay capítulos cargados en el disco ${year}.</p>`;
-        return;
-      }
-
-      const first = list[0];
-      document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${first.youtubeId}`;
-
-      container.innerHTML = list.map((vid, idx) => `
-        <button class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${vid.youtubeId}" type="button">
-          <span>▶ ${idx + 1}.</span>
-          <span>${escapeHtml(vid.title)}</span>
-        </button>
-      `).join("");
-    }
-
-    // =========================================================================
-    // 6. ENVÍO DE DENUNCIA
-    // =========================================================================
-    document.getElementById("fotosInput").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files).slice(0, 3);
-      if (e.target.files.length > 3) {
-        showToast("⚠️ Máximo 3 fotos por denuncia. Se tomaron las primeras 3.");
-      }
-      state.selectedPhotosBase64 = [];
-      const preview = document.getElementById("fotosPreview");
-      preview.innerHTML = "Procesando y limpiando metadatos GPS...";
-
-      for (const file of files) {
-        const cleanBase64 = await compressImageStripExif(file, 960, 0.7);
-        state.selectedPhotosBase64.push(cleanBase64);
-      }
-
-      renderPhotoPreviews();
-    });
-
-    function renderPhotoPreviews() {
-      const preview = document.getElementById("fotosPreview");
-      preview.innerHTML = state.selectedPhotosBase64.map((src, i) => `
-        <div class="photo-thumb">
-          <img src="${src}" alt="Vista previa ${i + 1}" />
-          <button type="button" data-remove-photo="${i}">×</button>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("fotosPreview").addEventListener("click", (e) => {
-      const idx = e.target.getAttribute("data-remove-photo");
-      if (idx !== null) {
-        state.selectedPhotosBase64.splice(Number(idx), 1);
-        renderPhotoPreviews();
-      }
-    });
-
-    document.getElementById("denunciaForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("submitDenunciaBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Guardando en buzón seguro...";
-
-      const nuevaDenuncia = {
-        politico: document.getElementById("politicoInput").value.trim(),
-        ubicacion: document.getElementById("ubicacionInput").value.trim(),
-        titulo: document.getElementById("tituloDenunciaInput").value.trim(),
-        descripcion: document.getElementById("descripcionDenunciaInput").value.trim(),
-        fotos: [...state.selectedPhotosBase64],
-        estadoModeracion: "pendiente",
-        estatusSeguimiento: "Recibida",
-        votos: 0,
-        createdAt: Date.now()
-      };
-
-      try {
-        await addDoc(collection(db, "denuncias"), {
-          ...nuevaDenuncia,
-          serverTimestamp: serverTimestamp()
-        });
-
-        await sendEmailAlertOnly(
-          "🚨 Nueva denuncia pendiente en incomodaaunpolitico.com",
-          "Hola equipo de Proyecto Escolar:\n\nSe recibió una nueva denuncia ciudadana en el buzón y está esperando revisión en el panel de administración."
-        );
-
-        e.target.reset();
-        state.selectedPhotosBase64 = [];
-        renderPhotoPreviews();
-        showToast("✅ ¡Denuncia recibida! Entró a revisión y ya enviamos aviso al equipo.");
-        await loadAllData();
-      } catch (err) {
-        console.error(err);
-        showToast("❌ Error al guardar en Firebase. Verifica las reglas de Firestore.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🚀 Enviar denuncia al buzón";
-      }
-    });
-
-    // =========================================================================
-    // 7. VOTOS, REACCIONES, COMPARTIR Y CONTACTO
-    // =========================================================================
-    document.addEventListener("click", async (e) => {
-      const voteDenId = e.target.closest("[data-vote-denuncia]")?.getAttribute("data-vote-denuncia");
-      if (voteDenId) {
-        const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
-        if (votedIds.includes(voteDenId)) {
-          showToast("✊ Ya votaste esta denuncia desde este dispositivo.");
-          return;
-        }
-        votedIds.push(voteDenId);
-        localStorage.setItem("pe_voted_denuncias", JSON.stringify(votedIds));
-
-        const item = state.denuncias.find(d => d.id === voteDenId);
-        if (item) item.votos = (item.votos || 0) + 1;
-        renderDenunciasWall();
-
-        await updateDoc(doc(db, "denuncias", voteDenId), { votos: increment(1) });
-        showToast("🔥 ¡Voto sumado!");
-      }
-
-      const voteBlogId = e.target.closest("[data-vote-blog]")?.getAttribute("data-vote-blog");
-      if (voteBlogId) {
-        const votedIds = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
-        if (votedIds.includes(voteBlogId)) {
-          showToast("👍 Ya votaste este post.");
-          return;
-        }
-        votedIds.push(voteBlogId);
-        localStorage.setItem("pe_voted_blog", JSON.stringify(votedIds));
-
-        const post = state.blog.find(p => p.id === voteBlogId);
-        if (post) post.votos = (post.votos || 0) + 1;
-        renderBlogFeed();
-
-        await updateDoc(doc(db, "blog", voteBlogId), { votos: increment(1) });
-      }
-
-      const reactBtn = e.target.closest("[data-react-blog]");
-      if (reactBtn) {
-        const postId = reactBtn.getAttribute("data-react-blog");
-        const emoji = reactBtn.getAttribute("data-emoji");
-        const post = state.blog.find(p => p.id === postId);
-        if (post) {
-          post.reacciones = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
-          post.reacciones[emoji] = (post.reacciones[emoji] || 0) + 1;
-          renderBlogFeed();
-          await updateDoc(doc(db, "blog", postId), { [`reacciones.${emoji}`]: increment(1) });
-        }
-      }
-
-      const shareTitle = e.target.closest("[data-share-title]")?.getAttribute("data-share-title");
-      if (shareTitle) {
-        const shareUrl = window.location.href;
-        if (navigator.share) {
-          navigator.share({ title: `Incomoda a un Político: ${shareTitle}`, url: shareUrl });
-        } else {
-          navigator.clipboard.writeText(`${shareTitle} — ${shareUrl}`);
-          showToast("🔗 Enlace copiado al portapapeles");
-        }
-      }
-
-      const zoomSrc = e.target.getAttribute("data-zoom");
-      if (zoomSrc) {
-        document.getElementById("lightboxImg").src = zoomSrc;
-        document.getElementById("lightboxModal").classList.add("open");
-      }
-
-      const dvdCase = e.target.closest(".dvd-case");
-      if (dvdCase && !state.visualEditMode) {
-        const year = dvdCase.getAttribute("data-year");
-        renderDvdChapters(year);
-        showToast(`💿 Disco ${year} cargado`);
-      }
-
-      const chapterBtn = e.target.closest(".chapter-item");
-      if (chapterBtn) {
-        document.querySelectorAll(".chapter-item").forEach(b => b.classList.remove("active"));
-        chapterBtn.classList.add("active");
-        const ytId = chapterBtn.getAttribute("data-yt-id");
-        document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${ytId}`;
-      }
-    });
-
-    document.getElementById("closeLightboxBtn").addEventListener("click", () => {
-      document.getElementById("lightboxModal").classList.remove("open");
-    });
-
-    document.getElementById("sortDenunciasSelect").addEventListener("change", renderDenunciasWall);
-    document.getElementById("searchDenunciasInput").addEventListener("input", renderDenunciasWall);
-
-    document.getElementById("contactForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = document.getElementById("contactName").value.trim();
-      const email = document.getElementById("contactEmail").value.trim();
-      const msg = document.getElementById("contactMessage").value.trim();
-
-      await sendEmailAlertOnly(
-        `✉️ Mensaje de contacto de ${name} — incomodaaunpolitico.com`,
-        `Nombre: ${name}\nCorreo: ${email}\n\nMensaje:\n${msg}`,
-        email
-      );
-      e.target.reset();
-      showToast("📨 ¡Mensaje enviado a hola@proyectoescolar.mx!");
-    });
-
-    // =========================================================================
-    // 8. NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
-    // =========================================================================
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (state.visualEditMode) return;
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`tab-${btn.getAttribute("data-tab")}`).classList.add("active");
-        repositionAllStickers();
-      });
-    });
-
-    const themeBtn = document.getElementById("themeToggleBtn");
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark-mode");
-      const isDark = document.body.classList.contains("dark-mode");
-      themeBtn.textContent = isDark ? "📓 Modo Libreta" : "🌙 Modo Oscuro";
-    });
-
-    // =========================================================================
-    // 9. ROCA SECRETA EN FOOTER + PANEL ADMIN (FIREBASE AUTH)
-    // =========================================================================
-    const rockSvg = document.getElementById("secretRockSvg");
-    rockSvg.addEventListener("click", () => {
-      rockSvg.classList.toggle("moved");
-    });
-
-    const adminModal = document.getElementById("adminModal");
-    document.getElementById("secretAdminKeyBtn").addEventListener("click", () => {
-      adminModal.classList.add("open");
-    });
-    document.getElementById("adminPanelTriggerBtn").addEventListener("click", () => {
-      adminModal.classList.add("open");
-    });
-    document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
-      adminModal.classList.remove("open");
-    });
-    document.getElementById("quickNewPostBtn").addEventListener("click", () => {
-      adminModal.classList.add("open");
-    });
-    document.getElementById("openAddVideoModalBtn").addEventListener("click", () => {
-      adminModal.classList.add("open");
-    });
-
-    function setAdminUI(isLoggedIn, label = "Admin") {
-      state.isAdmin = isLoggedIn;
-      document.getElementById("adminLoginView").style.display = isLoggedIn ? "none" : "block";
-      document.getElementById("adminDashboardView").style.display = isLoggedIn ? "block" : "none";
-      document.getElementById("adminPanelTriggerBtn").style.display = isLoggedIn ? "inline-flex" : "none";
-      document.getElementById("visualEditorToggleBtn").style.display = isLoggedIn ? "inline-flex" : "none";
-      document.getElementById("quickNewPostBtn").style.display = isLoggedIn ? "inline-flex" : "none";
-      document.getElementById("openAddVideoModalBtn").style.display = isLoggedIn ? "inline-flex" : "none";
-      document.getElementById("adminUserLabel").textContent = `🔓 Conectado como ${label}`;
-      if (isLoggedIn) renderAdminLists();
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        setAdminUI(true, user.email);
-        renderAdminLists();
-      } else {
-        setAdminUI(false);
-      }
-    });
-
-    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPassword").value;
-
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        showToast("🔓 Sesión de administrador iniciada");
-      } catch (err) {
-        showToast("❌ Correo o contraseña incorrectos en Firebase Auth");
-      }
-    });
-
-    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
-      setAdminUI(false);
-      setVisualEditorMode(false);
-      adminModal.classList.remove("open");
-    });
-
-    function renderAdminLists() {
-      const pending = state.denuncias.filter(d => d.estadoModeracion === "pendiente");
-      const approved = state.denuncias.filter(d => d.estadoModeracion === "aprobada");
-      document.getElementById("pendingCount").textContent = pending.length;
-
-      const pendingBox = document.getElementById("pendingDenunciasList");
-      pendingBox.innerHTML = pending.length === 0
-        ? `<p style="color:var(--ink-muted);">No hay denuncias pendientes por moderar.</p>`
-        : pending.map(d => `
-          <div class="sketch-box" style="padding:12px;">
-            <strong>${escapeHtml(d.politico)}</strong> ${d.ubicacion ? `(${escapeHtml(d.ubicacion)})` : ""}
-            <p style="margin:4px 0;">${escapeHtml(d.titulo || "")} — ${escapeHtml(d.descripcion || "")}</p>
-            ${(d.fotos || []).length ? `<div class="evidence-gallery">${d.fotos.map(f => `<img src="${f}" data-zoom="${f}" />`).join("")}</div>` : ""}
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-              <button class="btn btn-sm btn-yellow" data-approve-id="${d.id}" type="button">✅ Aprobar al muro</button>
-              <button class="btn btn-sm btn-red" data-reject-id="${d.id}" type="button">🗑️ Rechazar</button>
-            </div>
-          </div>
-        `).join("");
-
-      const approvedBox = document.getElementById("approvedManageList");
-      approvedBox.innerHTML = approved.map(d => `
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px;">
-          <span><strong>${escapeHtml(d.politico)}</strong> (${d.votos || 0} votos)</span>
-          <select data-status-id="${d.id}" style="width:auto; padding:4px 10px;">
-            ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta"].map(st =>
-              `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
-            ).join("")}
-          </select>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("adminDashboardView").addEventListener("click", async (e) => {
-      const approveId = e.target.getAttribute("data-approve-id");
-      if (approveId) {
-        await updateDoc(doc(db, "denuncias", approveId), { estadoModeracion: "aprobada" });
-        await loadAllData();
-        showToast("✅ Denuncia aprobada y publicada en el muro");
-      }
-
-      const rejectId = e.target.getAttribute("data-reject-id");
-      if (rejectId) {
-        await deleteDoc(doc(db, "denuncias", rejectId));
-        await loadAllData();
-        showToast("🗑️ Denuncia eliminada");
-      }
-    });
-
-    document.getElementById("adminDashboardView").addEventListener("change", async (e) => {
-      const statusId = e.target.getAttribute("data-status-id");
-      if (statusId) {
-        const newStatus = e.target.value;
-        await updateDoc(doc(db, "denuncias", statusId), { estatusSeguimiento: newStatus });
-        await loadAllData();
-        showToast(`🏷️ Estatus actualizado a: ${newStatus}`);
-      }
-    });
-
-    document.getElementById("newBlogForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const imgFile = document.getElementById("blogImgInput").files[0];
-      let imgBase64 = "";
-      if (imgFile) {
-        imgBase64 = await compressImageStripExif(imgFile, 1080, 0.75);
-      }
-
-      const newPost = {
-        titulo: document.getElementById("blogTitleInput").value.trim(),
-        firma: document.getElementById("blogSignatureSelect").value,
-        cuerpo: document.getElementById("blogBodyInput").value.trim(),
-        link: document.getElementById("blogLinkInput").value.trim(),
-        imagen: imgBase64,
-        votos: 0,
-        reacciones: { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 },
-        createdAt: Date.now()
-      };
-
-      await addDoc(collection(db, "blog"), newPost);
-      e.target.reset();
-      await loadAllData();
-      showToast("✍️ Post publicado en el Muro Editorial");
-    });
-
-    document.getElementById("addDvdVideoForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const url = document.getElementById("dvdVideoUrl").value.trim();
-      const ytId = extractYoutubeId(url);
-      if (!ytId) {
-        showToast("⚠️ Pega un enlace válido de YouTube");
-        return;
-      }
-
-      const newVid = {
-        title: document.getElementById("dvdVideoTitle").value.trim(),
-        year: document.getElementById("dvdVideoYear").value,
-        youtubeId: ytId
-      };
-
-      await addDoc(collection(db, "videos"), newVid);
-      e.target.reset();
-      await loadAllData();
-      renderDvdChapters(newVid.year);
-      showToast(`📀 Video agregado al DVD ${newVid.year}`);
-    });
-
-    // =========================================================================
-    // 10. MODO EDITOR TOTAL + STICKERS CON COMPRESIÓN Y RECALIBRADO EN ONLOAD
-    // =========================================================================
-    function setVisualEditorMode(active) {
-      state.visualEditMode = active;
-      document.body.classList.toggle("visual-edit-active", active);
-      document.querySelectorAll("[data-editable-id]").forEach(el => {
-        el.contentEditable = active ? "true" : "false";
-      });
-      if (active) {
-        showToast("🎨 Modo Editor activo: edita textos o mueve/crea stickers hacia los márgenes");
-      }
-    }
-
-    document.getElementById("visualEditorToggleBtn").addEventListener("click", () => {
-      setVisualEditorMode(!state.visualEditMode);
-    });
-    document.getElementById("modalVisualEditBtn").addEventListener("click", () => {
-      adminModal.classList.remove("open");
-      setVisualEditorMode(true);
-    });
-    document.getElementById("exitEditorModeBtn").addEventListener("click", () => {
-      setVisualEditorMode(false);
-    });
-
-    document.getElementById("saveEditorChangesBtn").addEventListener("click", async () => {
-      const updatedTexts = {};
-      document.querySelectorAll("[data-editable-id]").forEach(el => {
-        const id = el.getAttribute("data-editable-id");
-        updatedTexts[id] = el.innerHTML;
-      });
-      state.designConfig.texts = updatedTexts;
-      const ok = await persistDesignConfig();
-      if (ok) showToast("💾 ¡Textos, banner y stickers guardados en vivo!");
-    });
-
-    document.getElementById("resetTextsBtn").addEventListener("click", async () => {
-      if (!confirm("¿Restaurar todos los textos fijos a su versión original?")) return;
-      Object.entries(ORIGINAL_TEXTS).forEach(([id, html]) => {
-        const el = document.querySelector(`[data-editable-id="${id}"]`);
-        if (el) el.innerHTML = html;
-      });
-      state.designConfig.texts = {};
-      await persistDesignConfig();
-      showToast("↩️ Textos originales restaurados");
-    });
-
-    document.getElementById("addTextStickerBtn").addEventListener("click", async () => {
-      if (state.designConfig.stickersList.length >= MAX_STICKERS) {
-        showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
-        return;
-      }
-      const text = prompt("Texto del nuevo sticker:", "¡OJO AQUÍ!");
-      if (!text || !text.trim()) return;
-
-      const colors = ["#ffe962", "#ffccd5", "#bae6fd", "#bbf7d0", "#ffffff"];
-      const randomBg = colors[Math.floor(Math.random() * colors.length)];
-      const randomRot = Math.floor(Math.random() * 11) - 5;
-
-      state.designConfig.stickersList.push({
-        id: "stk-" + Date.now(),
-        type: "text",
-        text: text.trim().toUpperCase(),
-        bg: randomBg,
-        offsetX: window.innerWidth > 1250 ? 580 : 40,
-        yPx: Math.max(120, Math.round(window.scrollY + 180)),
-        rotate: randomRot
-      });
-
-      renderStickers();
-      const ok = await persistDesignConfig();
-      if (ok) showToast("🏷️ Sticker agregado. Arrástralo a los márgenes o donde quieras.");
-    });
-
-    const stickerImgInput = document.getElementById("stickerImageFileInput");
-    document.getElementById("addImageStickerBtn").addEventListener("click", () => {
-      if (state.designConfig.stickersList.length >= MAX_STICKERS) {
-        showToast(`⚠️ Límite alcanzado: máximo ${MAX_STICKERS} stickers activos.`);
-        return;
-      }
-      stickerImgInput.click();
-    });
-
-    stickerImgInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      // Compresión compacta (260px, calidad 0.65) para que 12 stickers quepan sin rebasar el límite de 1 MB de Firestore
-      const base64 = await compressImageStripExif(file, 260, 0.65);
-      const randomRot = Math.floor(Math.random() * 9) - 4;
-
-      state.designConfig.stickersList.push({
-        id: "stk-" + Date.now(),
-        type: "image",
-        src: base64,
-        widthPx: 145,
-        offsetX: window.innerWidth > 1250 ? -720 : -60,
-        yPx: Math.max(140, Math.round(window.scrollY + 190)),
-        rotate: randomRot
-      });
-
-      e.target.value = "";
-      renderStickers();
-      const ok = await persistDesignConfig();
-      if (ok) showToast("🖼️ Recorte agregado. Arrástralo a los márgenes o ajústale el tamaño.");
-    });
-
-    function computeStickerLeftPx(stk, elWidth = 160) {
-      const halfScreen = window.innerWidth / 2;
-      const rawOffset = typeof stk.offsetX === "number"
-        ? stk.offsetX
-        : ((Number(stk.xPct || 70) - 50) / 100) * Math.min(window.innerWidth, 1120);
-
-      let leftPx = halfScreen + rawOffset;
-      const maxLeft = Math.max(8, window.innerWidth - elWidth - 12);
-      return Math.min(maxLeft, Math.max(8, leftPx));
-    }
-
-    function repositionAllStickers() {
-      const list = state.designConfig.stickersList || [];
-      document.querySelectorAll(".notebook-sticker").forEach(el => {
-        const id = el.getAttribute("data-sticker-id");
-        const stk = list.find(s => s.id === id);
-        if (stk) {
-          const w = el.offsetWidth || stk.widthPx || 160;
-          el.style.left = `${computeStickerLeftPx(stk, w)}px`;
-        }
-      });
-    }
-
-    function renderStickers() {
-      const layer = document.getElementById("stickersLayer");
-      const list = state.designConfig.stickersList || [];
-      document.getElementById("stickerCounterLabel").textContent = list.length;
-
-      layer.innerHTML = list.map(stk => {
-        const inner = stk.type === "image"
-          ? `<div class="sticker-img-cutout" style="width:${stk.widthPx || 140}px;"><img src="${stk.src}" alt="Sticker" /></div>`
-          : `<div class="sticker-text-pill" style="background:${stk.bg || "#ffe962"};">${escapeHtml(stk.text)}</div>`;
-
-        const adminTools = stk.type === "image"
-          ? `<div class="sticker-admin-tools">
-               <button type="button" class="sticker-tool-btn" data-stk-resize="-25" data-stk-id="${stk.id}" title="Achicar">➖</button>
-               <button type="button" class="sticker-tool-btn" data-stk-resize="25" data-stk-id="${stk.id}" title="Agrandar">➕</button>
-               <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
-             </div>`
-          : `<div class="sticker-admin-tools">
-               <button type="button" class="sticker-tool-btn" data-stk-edit="${stk.id}" title="Editar texto">✏️</button>
-               <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
-             </div>`;
-
-        const initialLeft = computeStickerLeftPx(stk, stk.widthPx || 170);
-
-        return `
-          <div class="notebook-sticker"
-               data-sticker-id="${stk.id}"
-               style="left:${initialLeft}px; top:${stk.yPx}px; transform:rotate(${stk.rotate || 0}deg);"
-               title="Arrástrame o aviéntame si tapo algo">
-            ${adminTools}
-            ${inner}
-          </div>
-        `;
-      }).join("");
-
-      // Recalibrar posición exacta cuando cada imagen termine de decodificarse
-      layer.querySelectorAll("img").forEach(img => {
-        if (img.complete) {
-          repositionAllStickers();
-        } else {
-          img.addEventListener("load", repositionAllStickers);
-        }
-      });
-
-      repositionAllStickers();
-      bindStickerPhysicsAndDrag();
-    }
-
-    window.addEventListener("resize", repositionAllStickers);
-
-    document.getElementById("stickersLayer").addEventListener("click", async (e) => {
-      const delId = e.target.getAttribute("data-stk-del");
-      if (delId) {
-        state.designConfig.stickersList = state.designConfig.stickersList.filter(s => s.id !== delId);
-        renderStickers();
-        await persistDesignConfig();
-        showToast("🗑️ Sticker eliminado");
-        return;
-      }
-
-      const editId = e.target.getAttribute("data-stk-edit");
-      if (editId) {
-        const stk = state.designConfig.stickersList.find(s => s.id === editId);
-        if (stk) {
-          const nuevo = prompt("Editar texto del sticker:", stk.text);
-          if (nuevo && nuevo.trim()) {
-            stk.text = nuevo.trim().toUpperCase();
-            renderStickers();
-            await persistDesignConfig();
-          }
-        }
-        return;
-      }
-
-      const resizeDelta = e.target.getAttribute("data-stk-resize");
-      if (resizeDelta) {
-        const stkId = e.target.getAttribute("data-stk-id");
-        const stk = state.designConfig.stickersList.find(s => s.id === stkId);
-        if (stk) {
-          stk.widthPx = Math.min(280, Math.max(70, (stk.widthPx || 140) + Number(resizeDelta)));
-          renderStickers();
-          await persistDesignConfig();
-        }
-      }
-    });
-
-    function bindStickerPhysicsAndDrag() {
-      document.querySelectorAll(".notebook-sticker").forEach(el => {
-        let isDragging = false;
-        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
-        let vx = 0, vy = 0, lastX = 0, lastY = 0;
-
-        const onPointerDown = (e) => {
-          if (e.target.closest(".sticker-admin-tools")) return;
-          isDragging = true;
-          startX = e.clientX;
-          startY = e.clientY;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          origLeft = el.offsetLeft;
-          origTop = el.offsetTop;
-          vx = 0;
-          vy = 0;
-          el.setPointerCapture(e.pointerId);
-        };
-
-        const onPointerMove = (e) => {
-          if (!isDragging) return;
-          vx = e.clientX - lastX;
-          vy = e.clientY - lastY;
-          lastX = e.clientX;
-          lastY = e.clientY;
-
-          const newLeft = origLeft + (e.clientX - startX);
-          const newTop = origTop + (e.clientY - startY);
-          el.style.left = `${newLeft}px`;
-          el.style.top = `${newTop}px`;
-        };
-
-        const onPointerUp = async (e) => {
-          if (!isDragging) return;
-          isDragging = false;
-          el.releasePointerCapture(e.pointerId);
-
-          let finalLeft = el.offsetLeft + vx * 5;
-          let finalTop = el.offsetTop + vy * 5;
-
-          const maxLeft = Math.max(8, window.innerWidth - el.offsetWidth - 12);
-          const maxTop = Math.max(8, document.documentElement.scrollHeight - el.offsetHeight - 12);
-          finalLeft = Math.min(maxLeft, Math.max(8, finalLeft));
-          finalTop = Math.min(maxTop, Math.max(8, finalTop));
-
-          el.style.transition = "left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
-          el.style.left = `${finalLeft}px`;
-          el.style.top = `${finalTop}px`;
-          setTimeout(() => { el.style.transition = ""; }, 300);
-
-          if (state.visualEditMode) {
-            const id = el.getAttribute("data-sticker-id");
-            const stk = state.designConfig.stickersList.find(s => s.id === id);
-            if (stk) {
-              stk.offsetX = Math.round(finalLeft - window.innerWidth / 2);
-              stk.yPx = Math.round(finalTop);
-              delete stk.xPct;
-              await persistDesignConfig();
-            }
-          }
-        };
-
-        el.addEventListener("pointerdown", onPointerDown);
-        el.addEventListener("pointermove", onPointerMove);
-        el.addEventListener("pointerup", onPointerUp);
-      });
-    }
-
-    const bannerDropzone = document.getElementById("bannerDropzone");
-    const bannerFileInput = document.getElementById("bannerFileInput");
-
-    bannerDropzone.addEventListener("click", () => bannerFileInput.click());
-    bannerDropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      bannerDropzone.style.background = "rgba(57, 255, 20, 0.2)";
-    });
-    bannerDropzone.addEventListener("dragleave", () => {
-      bannerDropzone.style.background = "rgba(217, 30, 42, 0.08)";
-    });
-    bannerDropzone.addEventListener("drop", async (e) => {
-      e.preventDefault();
-      const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith("image/")) {
-        await updateBannerImage(file);
-      }
-    });
-    bannerFileInput.addEventListener("change", async (e) => {
-      if (e.target.files[0]) await updateBannerImage(e.target.files[0]);
-    });
-
-    async function updateBannerImage(file) {
-      const base64 = await compressImageStripExif(file, 960, 0.72);
-      state.designConfig.bannerImg = base64;
-      applyDesignConfig();
-      await persistDesignConfig();
-      showToast("🖼️ Banner actualizado en vivo");
-    }
-
-    function applyDesignConfig() {
-      const bannerImg = document.getElementById("customBannerImg");
-      if (state.designConfig.bannerImg) {
-        bannerImg.src = state.designConfig.bannerImg;
-        bannerImg.style.display = "block";
-      }
-
-      const texts = state.designConfig.texts || {};
-      Object.entries(texts).forEach(([id, html]) => {
-        const el = document.querySelector(`[data-editable-id="${id}"]`);
-        if (el) el.innerHTML = html;
-      });
-
-      renderStickers();
-    }
-
-    async function persistDesignConfig() {
-      try {
-        await setDoc(doc(db, "config", "diseno"), state.designConfig, { merge: true });
-        return true;
-      } catch (err) {
-        console.error("Error guardando config/diseno:", err);
-        showToast("⚠️ No se pudo guardar en Firestore (posible límite de tamaño de imágenes o permisos).");
-        return false;
-      }
-    }
-
-    loadAllData();
-  </script>
-</body>
-</html>
+              <small style="color:var(--ink-muted);">${new Date(post.createdAt || Date.now()).toLocale
