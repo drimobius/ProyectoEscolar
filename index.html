@@ -197,9 +197,7 @@
       padding: 4px 11px;
     }
 
-    /* ===================================================================== */
-    /* BARRA FLOTANTE DEL MODO EDITOR VISUAL                                 */
-    /* ===================================================================== */
+    /* BARRA FLOTANTE DEL MODO EDITOR VISUAL */
     .editor-floating-bar {
       display: none;
       position: sticky;
@@ -513,9 +511,7 @@
       margin-bottom: 14px;
     }
 
-    /* ===================================================================== */
-    /* FEED COMPACTO ESTILO TWEET / HILO EXPANDIBLE PARA DENUNCIAS           */
-    /* ===================================================================== */
+    /* FEED COMPACTO ESTILO TWEET / HILO EXPANDIBLE PARA DENUNCIAS */
     .wall-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -617,7 +613,6 @@
       color: var(--accent-blue);
     }
 
-    /* Miniaturas compactas en modo preview vs galería grande al expandir */
     .tweet-media-strip {
       display: flex;
       gap: 8px;
@@ -706,9 +701,7 @@
       color: #fff;
     }
 
-    /* ===================================================================== */
-    /* MÓDULO POLAROID ESQUEUMÓRFICO INTERACTIVO                             */
-    /* ===================================================================== */
+    /* MÓDULO POLAROID ESQUEUMÓRFICO INTERACTIVO */
     .polaroid-board {
       position: relative;
       min-height: 680px;
@@ -1086,9 +1079,7 @@
       background: #ff2a3c;
     }
 
-    /* ===================================================================== */
-    /* STICKERS INTERACTIVOS (SOLO VISIBLES EN TABLET Y ESCRITORIO >= 768px)  */
-    /* ===================================================================== */
+    /* STICKERS INTERACTIVOS (SOLO VISIBLES EN TABLET Y ESCRITORIO >= 768px) */
     #stickersLayer {
       position: absolute;
       top: 0;
@@ -1189,9 +1180,7 @@
       display: block;
     }
 
-    /* ===================================================================== */
-    /* PIE DE PÁGINA CON ROCA Y ACCESO ADMIN FIJO HASTA ABAJO                */
-    /* ===================================================================== */
+    /* PIE DE PÁGINA CON ROCA Y ACCESO ADMIN FIJO HASTA ABAJO */
     footer.notebook-footer {
       max-width: 1120px;
       margin: 24px auto 0;
@@ -1292,9 +1281,7 @@
       display: none;
     }
 
-    /* ===================================================================== */
-    /* REGLAS RESPONSIVAS PARA TELÉFONOS (INCLUYE PANTALLAS ALTA RESOLUCIÓN)  */
-    /* ===================================================================== */
+    /* REGLAS RESPONSIVAS PARA TELÉFONOS (INCLUYE PANTALLAS ALTA RESOLUCIÓN) */
     @media (max-width: 767px) {
       #stickersLayer {
         display: none !important;
@@ -1397,7 +1384,6 @@
 </head>
 <body>
 
-  <!-- Capa global de stickers (solo tablet y escritorio >= 768px) -->
   <div id="stickersLayer"></div>
 
   <div class="container" id="notebookCanvas">
@@ -1420,7 +1406,6 @@
     <!-- ENCABEZADO -->
     <header>
       <div class="brand-lockup">
-        <!-- LOGO TRANSPARENTE ARRASTRABLE (BASE64 PNG) -->
         <div id="logoDropzone" class="pe-logo-slot" title="Proyecto Escolar">
           <img id="siteLogoImg" alt="Proyecto Escolar" />
           <span class="logo-drop-hint">🖼️ Arrastra o toca aquí para subir logo PNG</span>
@@ -1464,11 +1449,8 @@
       <button class="tab-btn" data-tab="contacto" data-editable-id="tab-label-contacto">✉️ Contacto</button>
     </nav>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 1: INCOMODA A UN POLÍTICO (FEED ARRIBA + FORMULARIO ABAJO)     -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 1: INCOMODA A UN POLÍTICO (FEED ARRIBA + FORMULARIO ABAJO) -->
     <section id="tab-denuncias" class="section-panel active">
-      <!-- 1A. FEED TIPO TWEET EXPANDIBLE (LO PRIMERO QUE SE VE) -->
       <div class="wall-toolbar">
         <div>
           <strong style="font-size: 20px;" data-editable-id="wall-heading">🧱 Feed de Denuncias Activas</strong>
@@ -1487,7 +1469,6 @@
 
       <div id="denunciasWallGrid" class="tweet-feed-list"></div>
 
-      <!-- 1B. FORMULARIO PARA SUBIR DENUNCIA (DEBAJO DEL FEED) -->
       <div id="nuevaDenunciaCard" class="sketch-box">
         <div class="tape"></div>
         <h2 style="color: var(--accent-red); margin-bottom: 6px;" data-editable-id="form-heading">📝 Nueva denuncia ciudadana</h2>
@@ -1532,9 +1513,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 2: ARCHIVO DE DENUNCIAS (CASOS YA REALIZADOS / ARCHIVADOS)     -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 2: ARCHIVO DE DENUNCIAS -->
     <section id="tab-archivo" class="section-panel">
       <div class="wall-toolbar">
         <div>
@@ -1550,9 +1529,7 @@
       <div id="archivoWallGrid" class="tweet-feed-list"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 3: MURO POLAROID ESQUEUMÓRFICO                                 -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 3: MURO POLAROID ESQUEUMÓRFICO -->
     <section id="tab-polaroids" class="section-panel">
       <div class="polaroid-board">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -1570,9 +1547,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 4: BLOG / MURO EDITORIAL                                       -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 4: BLOG / MURO EDITORIAL -->
     <section id="tab-blog" class="section-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
         <div>
@@ -1585,9 +1560,7 @@
       <div id="blogFeedList" class="blog-list"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 5: VIDEOTECA DVD ESQUEUMÓRFICA                                 -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 5: VIDEOTECA DVD ESQUEUMÓRFICA -->
     <section id="tab-dvds" class="section-panel">
       <div class="dvd-shelf">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -1599,7 +1572,6 @@
         </div>
 
         <div class="dvd-cases-row" id="dvdCasesContainer">
-          <!-- Temporada 2026 -->
           <div class="dvd-case" data-year="2026">
             <div class="dvd-disc"></div>
             <div class="dvd-cover-inner">
@@ -1610,7 +1582,6 @@
             </div>
           </div>
 
-          <!-- Temporada 2025 -->
           <div class="dvd-case" data-year="2025">
             <div class="dvd-disc"></div>
             <div class="dvd-cover-inner">
@@ -1621,7 +1592,6 @@
             </div>
           </div>
 
-          <!-- Temporada 2024 -->
           <div class="dvd-case" data-year="2024">
             <div class="dvd-disc"></div>
             <div class="dvd-cover-inner">
@@ -1633,7 +1603,6 @@
           </div>
         </div>
 
-        <!-- Menú activo del DVD seleccionado -->
         <div id="dvdPlayerBox" class="dvd-player-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <strong id="dvdSelectedHeader" style="color:#39ff14; font-size:20px;">💿 DISCO INSERTADO: TEMPORADA 2026</strong>
@@ -1652,9 +1621,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 6: CÓMO TE PROTEGEMOS                                          -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 6: CÓMO TE PROTEGEMOS -->
     <section id="tab-privacidad" class="section-panel">
       <div class="sketch-box-alt">
         <div class="tape"></div>
@@ -1685,9 +1652,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MÓDULO 7: CONTACTO CLÁSICO                                            -->
-    <!-- ===================================================================== -->
+    <!-- MÓDULO 7: CONTACTO CLÁSICO -->
     <section id="tab-contacto" class="section-panel">
       <div class="sketch-box" style="max-width: 680px; margin: 0 auto;">
         <div class="tape"></div>
@@ -1713,9 +1678,7 @@
     </section>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- PIE DE PÁGINA CON ROCA Y ACCESO ADMIN FIJO HASTA ABAJO                -->
-  <!-- ===================================================================== -->
+  <!-- PIE DE PÁGINA CON ROCA Y ACCESO ADMIN FIJO HASTA ABAJO -->
   <footer class="notebook-footer">
     <div>
       <strong data-editable-id="footer-title">Proyecto Escolar • incomodaaunpolitico.com</strong>
@@ -1732,9 +1695,7 @@
     </div>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL DE LOGIN / PANEL DE ADMINISTRACIÓN                              -->
-  <!-- ===================================================================== -->
+  <!-- MODAL DE LOGIN / PANEL DE ADMINISTRACIÓN -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
@@ -1742,7 +1703,6 @@
         <button id="closeAdminModalBtn" class="btn btn-sm" type="button">✖ Cerrar</button>
       </div>
 
-      <!-- Vista de Login -->
       <div id="adminLoginView">
         <p>Acceso exclusivo para moderadores de <strong>incomodaaunpolitico.com</strong>.</p>
         <form id="adminLoginForm">
@@ -1758,7 +1718,6 @@
         </form>
       </div>
 
-      <!-- Vista de Panel Autenticado -->
       <div id="adminDashboardView" style="display:none;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--accent-yellow); padding:10px 14px; border-radius:10px; border:2px solid var(--ink-main); margin-bottom:16px;">
           <span id="adminUserLabel">Conectado como Admin</span>
@@ -1768,15 +1727,12 @@
           </div>
         </div>
 
-        <!-- 1. Cola de moderación de denuncias -->
         <h3>📥 Denuncias pendientes (<span id="pendingCount">0</span>)</h3>
         <div id="pendingDenunciasList" style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;"></div>
 
-        <!-- 2. Gestionar estatus y archivado de denuncias publicadas -->
         <h3>🏷️ Seguimiento y archivo de denuncias publicadas</h3>
         <div id="approvedManageList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px;"></div>
 
-        <!-- 3. Publicar en el Blog Editorial -->
         <h3>✍️ Nuevo post en el Muro Editorial</h3>
         <form id="newBlogForm" class="sketch-box" style="margin-bottom:24px;">
           <div class="form-grid">
@@ -1809,7 +1765,6 @@
           <button type="submit" class="btn btn-red">📌 Publicar en el muro</button>
         </form>
 
-        <!-- 4. Agregar y administrar videos de YouTube en DVD -->
         <h3>📀 Videoteca DVD — Agregar o eliminar capítulos</h3>
         <form id="addDvdVideoForm" class="sketch-box" style="margin-bottom:16px;">
           <div class="form-grid">
@@ -1850,9 +1805,7 @@
 
   <div id="toastBox" class="toast"></div>
 
-  <!-- ===================================================================== -->
-  <!-- LÓGICA DE LA APLICACIÓN                                               -->
-  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN CON SANITIZACIÓN ANTI-XSS -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
@@ -1862,9 +1815,6 @@
       getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
-    // =========================================================================
-    // 1. CONFIGURACIÓN DE FIREBASE Y WEBHOOK
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAVFI-sE5S3Yi9u1Ntzl8neTof8SaXtfCU",
       authDomain: "proyecto-escolar-a7a02.firebaseapp.com",
@@ -1894,9 +1844,6 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // =========================================================================
-    // 2. CATÁLOGO BASE DE VIDEOS Y STICKERS POR DEFECTO
-    // =========================================================================
     const DEFAULT_VIDEOS = [
       { id: "v1", isDefault: true, year: "2026", title: "Final Liga MX: Chivas vs. Cruz Azul | Proyecto Escolar", youtubeId: "FkbsW135Elk" },
       { id: "v2", isDefault: true, year: "2026", title: "Senado 2 | Proyecto Escolar", youtubeId: "09SHGjbRUR0" },
@@ -1939,7 +1886,55 @@
     document.getElementById("siteLogoImg").src = DEFAULT_LOGO_SVG_DATA_URI;
 
     // =========================================================================
-    // 3. UTILIDADES Y COMPRESIÓN ADAPTATIVA
+    // FUNCIONES DE SEGURIDAD Y SANITIZACIÓN ANTI-XSS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeInt(val, fallback = 0) {
+      const n = parseInt(val, 10);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function safeImageSrc(src) {
+      const clean = String(src ?? "").trim();
+      if (/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(clean)) {
+        return clean;
+      }
+      if (/^data:image\/svg\+xml;utf8,/i.test(clean)) {
+        return clean;
+      }
+      return "";
+    }
+
+    function safeHttpUrl(url) {
+      try {
+        const parsed = new URL(String(url ?? "").trim());
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function safeYoutubeId(id) {
+      const clean = String(id ?? "").trim();
+      return /^[A-Za-z0-9_-]{11}$/.test(clean) ? clean : "FkbsW135Elk";
+    }
+
+    function safeCssColor(color, fallback = "#ffe962") {
+      const clean = String(color ?? "").trim();
+      return /^#[0-9A-Fa-f]{3,8}$/.test(clean) ? clean : fallback;
+    }
+
+    // =========================================================================
+    // UTILIDADES Y COMPRESIÓN ADAPTATIVA
     // =========================================================================
     function isTabletOrDesktop() {
       return window.innerWidth >= TABLET_MIN_WIDTH;
@@ -2039,16 +2034,8 @@
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     // =========================================================================
-    // 4. CARGA DESDE CLOUD FIRESTORE
+    // CARGA DESDE CLOUD FIRESTORE
     // =========================================================================
     async function loadAllData() {
       try {
@@ -2116,7 +2103,7 @@
     }
 
     // =========================================================================
-    // 5. RENDERIZADO DEL FEED TIPO TWEET EXPANDIBLE + ARCHIVO DE DENUNCIAS
+    // RENDERIZADO DEL FEED TIPO TWEET EXPANDIBLE + ARCHIVO DE DENUNCIAS
     // =========================================================================
     function getStampClass(estatus) {
       if (estatus === "En revisión") return "stamp-revision";
@@ -2127,12 +2114,14 @@
     }
 
     function buildTweetCardHtml(item, isArchivedSection = false) {
+      const safeId = escapeHtml(item.id);
       const votedIds = JSON.parse(localStorage.getItem("pe_voted_denuncias") || "[]");
       const hasVoted = votedIds.includes(item.id);
       const isExpanded = state.expandedDenunciaIds.has(item.id);
-      const photos = Array.isArray(item.fotos) ? item.fotos : [];
+      const photos = (Array.isArray(item.fotos) ? item.fotos : []).map(safeImageSrc).filter(Boolean);
       const hasLongText = (item.descripcion || "").length > 125 || (item.descripcion || "").includes("\n");
       const canExpand = hasLongText || photos.length > 0;
+      const votesCount = safeInt(item.votos, 0);
 
       const photosHtml = photos.length > 0
         ? `<div class="tweet-media-strip">${photos.map(src => `<img src="${src}" alt="Evidencia" ${isExpanded ? `data-zoom="${src}"` : ""} />`).join("")}</div>`
@@ -2140,17 +2129,17 @@
 
       const adminArchiveBtn = state.isAdmin
         ? (isArchivedSection
-            ? `<button class="btn btn-sm btn-yellow" data-unarchive-id="${item.id}" type="button">↩️ Devolver al feed</button>`
-            : `<button class="btn btn-sm" data-archive-id="${item.id}" type="button">📦 Archivar</button>`)
+            ? `<button class="btn btn-sm btn-yellow" data-unarchive-id="${safeId}" type="button">↩️ Devolver al feed</button>`
+            : `<button class="btn btn-sm" data-archive-id="${safeId}" type="button">📦 Archivar</button>`)
         : "";
 
       return `
-        <article class="tweet-card ${isExpanded ? "expanded" : ""}" data-tweet-card="${item.id}">
+        <article class="tweet-card ${isExpanded ? "expanded" : ""}" data-tweet-card="${safeId}">
           <div class="tweet-header">
             <div class="tweet-author-line">
               <span class="tweet-politico">${escapeHtml(item.politico)}</span>
               ${item.ubicacion ? `<span class="tweet-meta">• 📍 ${escapeHtml(item.ubicacion)}</span>` : ""}
-              ${item.createdAt ? `<span class="tweet-meta">• ${new Date(item.createdAt).toLocaleDateString("es-MX")}</span>` : ""}
+              ${item.createdAt ? `<span class="tweet-meta">• ${escapeHtml(new Date(safeInt(item.createdAt)).toLocaleDateString("es-MX"))}</span>` : ""}
             </div>
             <span class="status-stamp ${getStampClass(item.estatusSeguimiento)}">${escapeHtml(item.estatusSeguimiento || "Recibida")}</span>
           </div>
@@ -2162,8 +2151,8 @@
 
           <div class="card-footer">
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-denuncia="${item.id}" type="button">
-                ✊ ${hasVoted ? "Votada" : "Votar"} (${item.votos || 0})
+              <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-denuncia="${safeId}" type="button">
+                ✊ ${hasVoted ? "Votada" : "Votar"} (${votesCount})
               </button>
               <button class="btn btn-sm" data-share-title="${escapeHtml(item.politico)}" type="button">🔗 Compartir</button>
             </div>
@@ -2190,8 +2179,8 @@
       }
 
       list.sort((a, b) => {
-        if (sortBy === "votes") return (b.votos || 0) - (a.votos || 0);
-        return (b.createdAt || 0) - (a.createdAt || 0);
+        if (sortBy === "votes") return safeInt(b.votos) - safeInt(a.votos);
+        return safeInt(b.createdAt) - safeInt(a.createdAt);
       });
 
       document.getElementById("denunciasCountBadge").textContent = `(${list.length} activas)`;
@@ -2221,7 +2210,7 @@
         );
       }
 
-      list.sort((a, b) => (b.archivedAt || b.createdAt || 0) - (a.archivedAt || a.createdAt || 0));
+      list.sort((a, b) => safeInt(b.archivedAt || b.createdAt) - safeInt(a.archivedAt || a.createdAt));
       document.getElementById("archivoCountBadge").textContent = `(${list.length} archivadas)`;
 
       if (list.length === 0) {
@@ -2235,11 +2224,11 @@
     }
 
     // =========================================================================
-    // 6. MÓDULO POLAROID ESQUEUMÓRFICO (ARRASTRE LIBRE + PLUMÓN + REACCIONES)
+    // MÓDULO POLAROID ESQUEUMÓRFICO INTERACTIVO
     // =========================================================================
     function renderPolaroidsBoard() {
       const stage = document.getElementById("polaroidStage");
-      const list = [...state.polaroids].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const list = [...state.polaroids].sort((a, b) => safeInt(a.createdAt) - safeInt(b.createdAt));
 
       if (list.length === 0) {
         stage.style.minHeight = "260px";
@@ -2255,40 +2244,43 @@
       let maxBottom = 560;
 
       stage.innerHTML = list.map((pol, idx) => {
+        const safeId = escapeHtml(pol.id);
+        const validSrc = safeImageSrc(pol.src);
+        if (!validSrc) return "";
+
         const defaultCol = idx % cols;
         const defaultRow = Math.floor(idx / cols);
         const defaultX = 16 + defaultCol * (cardW + 22);
         const defaultY = 14 + defaultRow * 325;
 
         const leftPx = typeof pol.xPx === "number"
-          ? Math.min(Math.max(6, stageWidth - cardW - 6), Math.max(6, pol.xPx))
+          ? Math.min(Math.max(6, stageWidth - cardW - 6), Math.max(6, safeInt(pol.xPx, defaultX)))
           : defaultX;
-        const topPx = typeof pol.yPx === "number" ? Math.max(6, pol.yPx) : defaultY;
-        const rot = typeof pol.rotate === "number" ? pol.rotate : ((idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 1));
+        const topPx = typeof pol.yPx === "number" ? Math.max(6, safeInt(pol.yPx, defaultY)) : defaultY;
+        const rot = typeof pol.rotate === "number" ? safeInt(pol.rotate, 0) : ((idx % 2 === 0 ? -1 : 1) * ((idx % 4) + 1));
 
         maxBottom = Math.max(maxBottom, topPx + 350);
-
         const rx = pol.reacciones || { "🔥": 0, "😂": 0, "👀": 0 };
 
         return `
           <div class="polaroid-card"
-               data-polaroid-id="${pol.id}"
+               data-polaroid-id="${safeId}"
                style="left:${leftPx}px; top:${topPx}px; transform:rotate(${rot}deg);"
                title="Arrástrame por el tablero">
             <div class="polaroid-pin"></div>
             <div class="polaroid-admin-tools">
-              <button type="button" class="sticker-tool-btn" data-pol-edit="${pol.id}" title="Editar título plumón">✏️</button>
-              <button type="button" class="sticker-tool-btn" data-pol-del="${pol.id}" title="Eliminar Polaroid">🗑️</button>
+              <button type="button" class="sticker-tool-btn" data-pol-edit="${safeId}" title="Editar título plumón">✏️</button>
+              <button type="button" class="sticker-tool-btn" data-pol-del="${safeId}" title="Eliminar Polaroid">🗑️</button>
             </div>
             <div class="polaroid-photo-frame">
-              <img src="${pol.src}" alt="${escapeHtml(pol.titulo || "Instantánea Proyecto Escolar")}" />
+              <img src="${validSrc}" alt="${escapeHtml(pol.titulo || "Instantánea Proyecto Escolar")}" />
             </div>
             <div class="polaroid-caption-row">
               <div class="polaroid-marker-title">${escapeHtml(pol.titulo || "Sin título")}</div>
               <div class="polaroid-reactions">
                 ${["🔥", "😂", "👀"].map(emoji => `
-                  <button type="button" class="pol-react-btn" data-react-polaroid="${pol.id}" data-emoji="${emoji}">
-                    ${emoji} ${rx[emoji] || 0}
+                  <button type="button" class="pol-react-btn" data-react-polaroid="${safeId}" data-emoji="${emoji}">
+                    ${emoji} ${safeInt(rx[emoji], 0)}
                   </button>
                 `).join("")}
               </div>
@@ -2419,12 +2411,12 @@
     });
 
     // =========================================================================
-    // 7. BLOG Y VIDEOTECA DVD
+    // BLOG Y VIDEOTECA DVD
     // =========================================================================
     function renderBlogFeed() {
       const container = document.getElementById("blogFeedList");
       const votedPosts = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
-      const sorted = [...state.blog].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const sorted = [...state.blog].sort((a, b) => safeInt(b.createdAt) - safeInt(a.createdAt));
 
       if (sorted.length === 0) {
         container.innerHTML = `<div class="sketch-box-alt" style="text-align:center;">Aún no hay publicaciones editoriales. Entra al panel de administrador para escribir la primera.</div>`;
@@ -2433,28 +2425,32 @@
       }
 
       container.innerHTML = sorted.map(post => {
+        const safeId = escapeHtml(post.id);
         const hasVoted = votedPosts.includes(post.id);
         const rx = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
+        const validImg = safeImageSrc(post.imagen);
+        const validLink = safeHttpUrl(post.link);
+
         return `
           <article class="sketch-box-alt">
             <div class="tape"></div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
               <span class="signature-tag">✍️ ${escapeHtml(post.firma || "Redacción Proyecto Escolar")}</span>
-              <small style="color:var(--ink-muted);">${new Date(post.createdAt || Date.now()).toLocaleDateString("es-MX")}</small>
+              <small style="color:var(--ink-muted);">${escapeHtml(new Date(safeInt(post.createdAt, Date.now())).toLocaleDateString("es-MX"))}</small>
             </div>
             <h3 style="margin-bottom:8px;">${escapeHtml(post.titulo)}</h3>
             <p style="white-space:pre-line; margin-top:0;">${escapeHtml(post.cuerpo)}</p>
-            ${post.imagen ? `<img src="${post.imagen}" class="blog-post-img" alt="Imagen del post" data-zoom="${post.imagen}" />` : ""}
-            ${post.link ? `<p><a href="${escapeHtml(post.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-yellow">🔗 Ver enlace adjunto</a></p>` : ""}
+            ${validImg ? `<img src="${validImg}" class="blog-post-img" alt="Imagen del post" data-zoom="${validImg}" />` : ""}
+            ${validLink ? `<p><a href="${escapeHtml(validLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-yellow">🔗 Ver enlace adjunto</a></p>` : ""}
 
             <div class="card-footer" style="flex-wrap:wrap;">
               <div class="reactions-bar">
-                <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-blog="${post.id}" type="button">
-                  👍 Votar (${post.votos || 0})
+                <button class="btn btn-sm vote-btn ${hasVoted ? "voted" : ""}" data-vote-blog="${safeId}" type="button">
+                  👍 Votar (${safeInt(post.votos, 0)})
                 </button>
                 ${["🔥", "😡", "👏", "👀"].map(emoji => `
-                  <button class="btn btn-sm" data-react-blog="${post.id}" data-emoji="${emoji}" type="button">
-                    ${emoji} ${rx[emoji] || 0}
+                  <button class="btn btn-sm" data-react-blog="${safeId}" data-emoji="${emoji}" type="button">
+                    ${emoji} ${safeInt(rx[emoji], 0)}
                   </button>
                 `).join("")}
               </div>
@@ -2473,23 +2469,27 @@
       const container = document.getElementById("dvdChaptersList");
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="color:#a8a8b3;">Aún no hay capítulos cargados en el disco ${year}.</p>`;
+        container.innerHTML = `<p style="color:#a8a8b3;">Aún no hay capítulos cargados en el disco ${escapeHtml(year)}.</p>`;
         syncStickersLayerHeight();
         return;
       }
 
-      const first = list[0];
-      document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${first.youtubeId}`;
+      const firstYtId = safeYoutubeId(list[0].youtubeId);
+      document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${firstYtId}`;
 
-      container.innerHTML = list.map((vid, idx) => `
-        <div class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${vid.youtubeId}" role="button" tabindex="0">
-          <span class="chapter-item-label">
-            <span>▶ ${idx + 1}.</span>
-            <span>${escapeHtml(vid.title)}</span>
-          </span>
-          ${state.isAdmin ? `<button type="button" class="chapter-del-btn" data-delete-video-id="${vid.id}" title="Eliminar capítulo">🗑️</button>` : ""}
-        </div>
-      `).join("");
+      container.innerHTML = list.map((vid, idx) => {
+        const cleanYt = safeYoutubeId(vid.youtubeId);
+        const cleanVidId = escapeHtml(vid.id);
+        return `
+          <div class="chapter-item ${idx === 0 ? "active" : ""}" data-yt-id="${cleanYt}" role="button" tabindex="0">
+            <span class="chapter-item-label">
+              <span>▶ ${idx + 1}.</span>
+              <span>${escapeHtml(vid.title)}</span>
+            </span>
+            ${state.isAdmin ? `<button type="button" class="chapter-del-btn" data-delete-video-id="${cleanVidId}" title="Eliminar capítulo">🗑️</button>` : ""}
+          </div>
+        `;
+      }).join("");
       syncStickersLayerHeight();
     }
 
@@ -2516,7 +2516,7 @@
     }
 
     // =========================================================================
-    // 8. ENVÍO DE DENUNCIA Y SCROLL SUAVE
+    // ENVÍO DE DENUNCIA Y SCROLL SUAVE
     // =========================================================================
     document.getElementById("scrollToDenunciaFormBtn").addEventListener("click", () => {
       document.getElementById("nuevaDenunciaCard").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2530,26 +2530,30 @@
       }
       state.selectedPhotosBase64 = [];
       const preview = document.getElementById("fotosPreview");
-      preview.innerHTML = "Optimizando imágenes y limpiando metadatos GPS...";
+      preview.textContent = "Optimizando imágenes y limpiando metadatos GPS...";
 
       try {
         state.selectedPhotosBase64 = await prepareDenunciaPhotosUnderBudget(files);
         renderPhotoPreviews();
       } catch (err) {
         console.error("Error procesando imágenes:", err);
-        preview.innerHTML = "";
+        preview.textContent = "";
         showToast("❌ No se pudieron procesar las imágenes seleccionadas.");
       }
     });
 
     function renderPhotoPreviews() {
       const preview = document.getElementById("fotosPreview");
-      preview.innerHTML = state.selectedPhotosBase64.map((src, i) => `
-        <div class="photo-thumb">
-          <img src="${src}" alt="Vista previa ${i + 1}" />
-          <button type="button" data-remove-photo="${i}">×</button>
-        </div>
-      `).join("");
+      preview.innerHTML = state.selectedPhotosBase64.map((src, i) => {
+        const cleanSrc = safeImageSrc(src);
+        if (!cleanSrc) return "";
+        return `
+          <div class="photo-thumb">
+            <img src="${cleanSrc}" alt="Vista previa ${i + 1}" />
+            <button type="button" data-remove-photo="${i}">×</button>
+          </div>
+        `;
+      }).join("");
       syncStickersLayerHeight();
     }
 
@@ -2612,10 +2616,9 @@
     });
 
     // =========================================================================
-    // 9. INTERACCIONES GLOBALES (EXPANDIR TWEETS, ARCHIVAR, VOTOS, POLAROIDS)
+    // INTERACCIONES GLOBALES (EXPANDIR TWEETS, ARCHIVAR, VOTOS, POLAROIDS)
     // =========================================================================
     document.addEventListener("click", async (e) => {
-      // Eliminar video DVD
       const delVidId = e.target.closest("[data-delete-video-id]")?.getAttribute("data-delete-video-id");
       if (delVidId) {
         e.stopPropagation();
@@ -2623,7 +2626,6 @@
         return;
       }
 
-      // Archivar denuncia
       const archiveId = e.target.closest("[data-archive-id]")?.getAttribute("data-archive-id");
       if (archiveId) {
         e.stopPropagation();
@@ -2637,7 +2639,6 @@
         return;
       }
 
-      // Desarchivar denuncia
       const unarchiveId = e.target.closest("[data-unarchive-id]")?.getAttribute("data-unarchive-id");
       if (unarchiveId) {
         e.stopPropagation();
@@ -2650,7 +2651,6 @@
         return;
       }
 
-      // Votar denuncia
       const voteDenId = e.target.closest("[data-vote-denuncia]")?.getAttribute("data-vote-denuncia");
       if (voteDenId) {
         e.stopPropagation();
@@ -2663,7 +2663,7 @@
         localStorage.setItem("pe_voted_denuncias", JSON.stringify(votedIds));
 
         const item = state.denuncias.find(d => d.id === voteDenId);
-        if (item) item.votos = (item.votos || 0) + 1;
+        if (item) item.votos = safeInt(item.votos) + 1;
         renderDenunciasWall();
         renderArchivoWall();
 
@@ -2672,23 +2672,22 @@
         return;
       }
 
-      // Reaccionar a Polaroid
       const polReactBtn = e.target.closest("[data-react-polaroid]");
       if (polReactBtn) {
         e.stopPropagation();
         const polId = polReactBtn.getAttribute("data-react-polaroid");
         const emoji = polReactBtn.getAttribute("data-emoji");
+        if (!["🔥", "😂", "👀"].includes(emoji)) return;
         const pol = state.polaroids.find(p => p.id === polId);
         if (pol) {
           pol.reacciones = pol.reacciones || { "🔥": 0, "😂": 0, "👀": 0 };
-          pol.reacciones[emoji] = (pol.reacciones[emoji] || 0) + 1;
+          pol.reacciones[emoji] = safeInt(pol.reacciones[emoji]) + 1;
           renderPolaroidsBoard();
           await updateDoc(doc(db, "polaroids", polId), { [`reacciones.${emoji}`]: increment(1) });
         }
         return;
       }
 
-      // Editar título plumón Polaroid
       const editPolId = e.target.closest("[data-pol-edit]")?.getAttribute("data-pol-edit");
       if (editPolId) {
         e.stopPropagation();
@@ -2705,7 +2704,6 @@
         return;
       }
 
-      // Eliminar Polaroid
       const delPolId = e.target.closest("[data-pol-del]")?.getAttribute("data-pol-del");
       if (delPolId) {
         e.stopPropagation();
@@ -2716,7 +2714,6 @@
         return;
       }
 
-      // Votar post blog
       const voteBlogId = e.target.closest("[data-vote-blog]")?.getAttribute("data-vote-blog");
       if (voteBlogId) {
         const votedIds = JSON.parse(localStorage.getItem("pe_voted_blog") || "[]");
@@ -2728,29 +2725,28 @@
         localStorage.setItem("pe_voted_blog", JSON.stringify(votedIds));
 
         const post = state.blog.find(p => p.id === voteBlogId);
-        if (post) post.votos = (post.votos || 0) + 1;
+        if (post) post.votos = safeInt(post.votos) + 1;
         renderBlogFeed();
 
         await updateDoc(doc(db, "blog", voteBlogId), { votos: increment(1) });
         return;
       }
 
-      // Reaccionar post blog
       const reactBtn = e.target.closest("[data-react-blog]");
       if (reactBtn) {
         const postId = reactBtn.getAttribute("data-react-blog");
         const emoji = reactBtn.getAttribute("data-emoji");
+        if (!["🔥", "😡", "👏", "👀"].includes(emoji)) return;
         const post = state.blog.find(p => p.id === postId);
         if (post) {
           post.reacciones = post.reacciones || { "🔥": 0, "😡": 0, "👏": 0, "👀": 0 };
-          post.reacciones[emoji] = (post.reacciones[emoji] || 0) + 1;
+          post.reacciones[emoji] = safeInt(post.reacciones[emoji]) + 1;
           renderBlogFeed();
           await updateDoc(doc(db, "blog", postId), { [`reacciones.${emoji}`]: increment(1) });
         }
         return;
       }
 
-      // Compartir
       const shareTitle = e.target.closest("[data-share-title]")?.getAttribute("data-share-title");
       if (shareTitle) {
         e.stopPropagation();
@@ -2764,8 +2760,7 @@
         return;
       }
 
-      // Zoom Lightbox
-      const zoomSrc = e.target.getAttribute("data-zoom");
+      const zoomSrc = safeImageSrc(e.target.getAttribute("data-zoom"));
       if (zoomSrc) {
         e.stopPropagation();
         document.getElementById("lightboxImg").src = zoomSrc;
@@ -2773,7 +2768,6 @@
         return;
       }
 
-      // Expandir / colapsar tarjeta tipo tweet
       const tweetCard = e.target.closest("[data-tweet-card]");
       if (tweetCard && !e.target.closest("button") && !e.target.closest("select")) {
         const id = tweetCard.getAttribute("data-tweet-card");
@@ -2787,7 +2781,6 @@
         return;
       }
 
-      // Seleccionar estuche DVD
       const dvdCase = e.target.closest(".dvd-case");
       if (dvdCase && !state.visualEditMode) {
         const year = dvdCase.getAttribute("data-year");
@@ -2796,12 +2789,11 @@
         return;
       }
 
-      // Seleccionar capítulo DVD
       const chapterBtn = e.target.closest(".chapter-item");
       if (chapterBtn) {
         document.querySelectorAll(".chapter-item").forEach(b => b.classList.remove("active"));
         chapterBtn.classList.add("active");
-        const ytId = chapterBtn.getAttribute("data-yt-id");
+        const ytId = safeYoutubeId(chapterBtn.getAttribute("data-yt-id"));
         document.getElementById("ytEmbedFrame").src = `https://www.youtube-nocookie.com/embed/${ytId}`;
       }
     });
@@ -2830,7 +2822,7 @@
     });
 
     // =========================================================================
-    // 10. NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
+    // NAVEGACIÓN DE PESTAÑAS Y MODO OSCURO
     // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2853,7 +2845,7 @@
     });
 
     // =========================================================================
-    // 11. ROCA SECRETA EN FOOTER + PANEL ADMIN (FIREBASE AUTH)
+    // ROCA SECRETA EN FOOTER + PANEL ADMIN (FIREBASE AUTH)
     // =========================================================================
     const rockSvg = document.getElementById("secretRockSvg");
     rockSvg.addEventListener("click", () => {
@@ -2933,44 +2925,51 @@
       const pendingBox = document.getElementById("pendingDenunciasList");
       pendingBox.innerHTML = pending.length === 0
         ? `<p style="color:var(--ink-muted);">No hay denuncias pendientes por moderar.</p>`
-        : pending.map(d => `
-          <div class="sketch-box" style="padding:12px;">
-            <strong>${escapeHtml(d.politico)}</strong> ${d.ubicacion ? `(${escapeHtml(d.ubicacion)})` : ""}
-            <p style="margin:4px 0;">${escapeHtml(d.titulo || "")} — ${escapeHtml(d.descripcion || "")}</p>
-            ${(d.fotos || []).length ? `<div class="evidence-gallery">${d.fotos.map(f => `<img src="${f}" data-zoom="${f}" />`).join("")}</div>` : ""}
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-              <button class="btn btn-sm btn-yellow" data-approve-id="${d.id}" type="button">✅ Aprobar al muro</button>
-              <button class="btn btn-sm btn-red" data-reject-id="${d.id}" type="button">🗑️ Rechazar</button>
+        : pending.map(d => {
+          const safeId = escapeHtml(d.id);
+          const safePhotos = (d.fotos || []).map(safeImageSrc).filter(Boolean);
+          return `
+            <div class="sketch-box" style="padding:12px;">
+              <strong>${escapeHtml(d.politico)}</strong> ${d.ubicacion ? `(${escapeHtml(d.ubicacion)})` : ""}
+              <p style="margin:4px 0;">${escapeHtml(d.titulo || "")} — ${escapeHtml(d.descripcion || "")}</p>
+              ${safePhotos.length ? `<div class="evidence-gallery">${safePhotos.map(f => `<img src="${f}" data-zoom="${f}" />`).join("")}</div>` : ""}
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                <button class="btn btn-sm btn-yellow" data-approve-id="${safeId}" type="button">✅ Aprobar al muro</button>
+                <button class="btn btn-sm btn-red" data-reject-id="${safeId}" type="button">🗑️ Rechazar</button>
+              </div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
       const approvedBox = document.getElementById("approvedManageList");
-      approvedBox.innerHTML = activeAndArchived.map(d => `
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px;">
-          <span><strong>${escapeHtml(d.politico)}</strong> (${d.votos || 0} votos) ${d.estadoModeracion === "archivada" ? "<em>[Archivada]</em>" : ""}</span>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <select data-status-id="${d.id}" style="width:auto; padding:4px 10px;">
-              ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta", "Archivada"].map(st =>
-                `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
-              ).join("")}
-            </select>
-            ${d.estadoModeracion === "archivada"
-              ? `<button type="button" class="btn btn-sm btn-yellow" data-unarchive-id="${d.id}">↩️ Reactivar</button>`
-              : `<button type="button" class="btn btn-sm" data-archive-id="${d.id}">📦 Archivar</button>`
-            }
+      approvedBox.innerHTML = activeAndArchived.map(d => {
+        const safeId = escapeHtml(d.id);
+        return `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px;">
+            <span><strong>${escapeHtml(d.politico)}</strong> (${safeInt(d.votos, 0)} votos) ${d.estadoModeracion === "archivada" ? "<em>[Archivada]</em>" : ""}</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <select data-status-id="${safeId}" style="width:auto; padding:4px 10px;">
+                ${["Recibida", "En revisión", "Ya lo fuimos a incomodar", "Con respuesta", "Archivada"].map(st =>
+                  `<option value="${st}" ${d.estatusSeguimiento === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+              ${d.estadoModeracion === "archivada"
+                ? `<button type="button" class="btn btn-sm btn-yellow" data-unarchive-id="${safeId}">↩️ Reactivar</button>`
+                : `<button type="button" class="btn btn-sm" data-archive-id="${safeId}">📦 Archivar</button>`
+              }
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       const dvdManageBox = document.getElementById("adminDvdManageList");
-      const sortedVideos = [...state.videos].sort((a, b) => Number(b.year) - Number(a.year));
+      const sortedVideos = [...state.videos].sort((a, b) => safeInt(b.year) - safeInt(a.year));
       dvdManageBox.innerHTML = sortedVideos.length === 0
         ? `<p style="color:var(--ink-muted);">No hay capítulos cargados en los DVDs.</p>`
         : sortedVideos.map(v => `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px; border:2px solid var(--ink-main); border-radius:10px; background:var(--bg-paper);">
             <span><strong>[${escapeHtml(v.year)}]</strong> ${escapeHtml(v.title)}</span>
-            <button type="button" class="btn btn-sm btn-red" data-delete-video-id="${v.id}">🗑️ Eliminar</button>
+            <button type="button" class="btn btn-sm btn-red" data-delete-video-id="${escapeHtml(v.id)}">🗑️ Eliminar</button>
           </div>
         `).join("");
     }
@@ -3054,7 +3053,7 @@
     });
 
     // =========================================================================
-    // 12. MODO EDITOR TOTAL + LOGO PNG + STICKERS (SOLO TABLET/ESCRITORIO)
+    // MODO EDITOR TOTAL + LOGO PNG + STICKERS (SOLO TABLET/ESCRITORIO)
     // =========================================================================
     function syncStickersLayerHeight() {
       const layer = document.getElementById("stickersLayer");
@@ -3108,7 +3107,6 @@
       showToast("↩️ Textos originales restaurados");
     });
 
-    // Drag & Drop del Logo PNG transparente
     const logoDropzone = document.getElementById("logoDropzone");
     const logoFileInput = document.getElementById("logoFileInput");
 
@@ -3233,7 +3231,7 @@
         const id = el.getAttribute("data-sticker-id");
         const stk = list.find(s => s.id === id);
         if (stk) {
-          const w = el.offsetWidth || stk.widthPx || 160;
+          const w = el.offsetWidth || safeInt(stk.widthPx, 160);
           el.style.left = `${computeStickerLeftPx(stk, w)}px`;
         }
       });
@@ -3252,27 +3250,33 @@
       syncStickersLayerHeight();
 
       layer.innerHTML = list.map(stk => {
-        const inner = stk.type === "image"
-          ? `<div class="sticker-img-cutout" style="width:${stk.widthPx || 140}px;"><img src="${stk.src}" alt="Sticker" /></div>`
-          : `<div class="sticker-text-pill" style="background:${stk.bg || "#ffe962"};">${escapeHtml(stk.text)}</div>`;
+        const safeStkId = escapeHtml(stk.id);
+        const validImgSrc = safeImageSrc(stk.src);
+        const safeWidth = Math.min(280, Math.max(70, safeInt(stk.widthPx, 140)));
+        const safeTop = safeInt(stk.yPx, 160);
+        const safeRot = safeInt(stk.rotate, 0);
+
+        const inner = stk.type === "image" && validImgSrc
+          ? `<div class="sticker-img-cutout" style="width:${safeWidth}px;"><img src="${validImgSrc}" alt="Sticker" /></div>`
+          : `<div class="sticker-text-pill" style="background:${safeCssColor(stk.bg)};">${escapeHtml(stk.text)}</div>`;
 
         const adminTools = stk.type === "image"
           ? `<div class="sticker-admin-tools">
-               <button type="button" class="sticker-tool-btn" data-stk-resize="-25" data-stk-id="${stk.id}" title="Achicar">➖</button>
-               <button type="button" class="sticker-tool-btn" data-stk-resize="25" data-stk-id="${stk.id}" title="Agrandar">➕</button>
-               <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
+               <button type="button" class="sticker-tool-btn" data-stk-resize="-25" data-stk-id="${safeStkId}" title="Achicar">➖</button>
+               <button type="button" class="sticker-tool-btn" data-stk-resize="25" data-stk-id="${safeStkId}" title="Agrandar">➕</button>
+               <button type="button" class="sticker-tool-btn" data-stk-del="${safeStkId}" title="Eliminar">🗑️</button>
              </div>`
           : `<div class="sticker-admin-tools">
-               <button type="button" class="sticker-tool-btn" data-stk-edit="${stk.id}" title="Editar texto">✏️</button>
-               <button type="button" class="sticker-tool-btn" data-stk-del="${stk.id}" title="Eliminar">🗑️</button>
+               <button type="button" class="sticker-tool-btn" data-stk-edit="${safeStkId}" title="Editar texto">✏️</button>
+               <button type="button" class="sticker-tool-btn" data-stk-del="${safeStkId}" title="Eliminar">🗑️</button>
              </div>`;
 
-        const initialLeft = computeStickerLeftPx(stk, stk.widthPx || 170);
+        const initialLeft = computeStickerLeftPx(stk, safeWidth);
 
         return `
           <div class="notebook-sticker"
-               data-sticker-id="${stk.id}"
-               style="left:${initialLeft}px; top:${stk.yPx}px; transform:rotate(${stk.rotate || 0}deg);"
+               data-sticker-id="${safeStkId}"
+               style="left:${initialLeft}px; top:${safeTop}px; transform:rotate(${safeRot}deg);"
                title="Arrástrame o aviéntame si tapo algo">
             ${adminTools}
             ${inner}
@@ -3328,7 +3332,7 @@
         const stkId = e.target.getAttribute("data-stk-id");
         const stk = state.designConfig.stickersList.find(s => s.id === stkId);
         if (stk) {
-          stk.widthPx = Math.min(280, Math.max(70, (stk.widthPx || 140) + Number(resizeDelta)));
+          stk.widthPx = Math.min(280, Math.max(70, safeInt(stk.widthPx, 140) + safeInt(resizeDelta, 0)));
           renderStickers();
           await persistDesignConfig();
         }
@@ -3437,11 +3441,13 @@
 
     function applyDesignConfig() {
       const logoImgEl = document.getElementById("siteLogoImg");
-      logoImgEl.src = state.designConfig.logoImg || DEFAULT_LOGO_SVG_DATA_URI;
+      const validLogo = safeImageSrc(state.designConfig.logoImg);
+      logoImgEl.src = validLogo || DEFAULT_LOGO_SVG_DATA_URI;
 
       const bannerImg = document.getElementById("customBannerImg");
-      if (state.designConfig.bannerImg) {
-        bannerImg.src = state.designConfig.bannerImg;
+      const validBanner = safeImageSrc(state.designConfig.bannerImg);
+      if (validBanner) {
+        bannerImg.src = validBanner;
         bannerImg.style.display = "block";
       }
 
